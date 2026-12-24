@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ArtPicture from '../components/ArtPicture.astro';
+import ApiForm from '../components/ApiForm.astro';
+import Field from '../components/Field.astro';
+import Lines from '../components/Lines.astro';
+import gifts from '../assets/renders/gifts.jpg';
+import giftsPortrait from '../assets/renders/gifts-portrait.jpg';
+import pouch from '../assets/renders/gift-pouch.jpg';
+import giftSet from '../assets/renders/gift-set.jpg';
+
+const interests = [
+  { value: 'nail', label: '美甲' },
+  { value: 'lash', label: '美睫' },
+  { value: 'beauty', label: '一般美容' },
+];
+const app = ['逛美業師的作品，挑喜歡的風格', '預約各據點的美甲、美睫和美容', '查看當月的會員禮'];
+const presents = [
+  { image: pouch, alt: '櫻桃紅外出盥洗包，正面有金屬銘牌', title: '開幕禮', body: '中壢首站開幕期間，來店體驗或完成一次預約，就能把這只盥洗包帶回家。' },
+  { image: giftSet, alt: '護手霜、面膜與身體乳', title: '每月會員禮', body: '護手霜、面膜或小瓶身體乳，每個月換一款。找基地裡任何一位美業師預約，都能領。' },
+];
+---
+
+<Base overlayHeader title="顧客會員禮遇" description="開幕期間到店體驗或預約就送外出盥洗包，每個月還有護手霜、面膜或小瓶身體乳等會員禮。">
+  <section class="on-dark relative overflow-hidden bg-cherry-deep">
+    <ArtPicture landscape={gifts} portrait={giftsPortrait} eager alt="顧客會員禮：外出盥洗包、護手霜、面膜與身體乳" position="60% 50%" class="h-[clamp(40rem,100svh,56rem)] w-full object-cover" />
+    <div class="absolute inset-0 flex items-start lg:items-center">
+      <div class="wrap pt-32 lg:pb-24 lg:pt-0">
+        <h1 class="text-hero"><Lines text={['來做指甲', '帶份禮物回家']} /></h1>
+        <a href="#register" class="btn btn-white mt-9">登記開幕禮</a>
+      </div>
+    </div>
+    <p class="absolute bottom-3 right-4 text-xs text-white/90">禮品示意圖，實際品項以發放為準</p>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid gap-x-[var(--gap)] gap-y-16 lg:grid-cols-2">
+      {
+        presents.map((g) => (
+          <article>
+            <div class="drift aspect-square">
+              <Image src={g.image} alt={g.alt} widths={[480, 800, 1300]} sizes="(min-width: 1024px) 46vw, 100vw" quality={90} />
+            </div>
+            <h2 class="mt-8 text-title">{g.title}</h2>
+            <p class="mt-4 max-w-[30rem] text-lead text-soft">{g.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section bg-blush" id="register">
+    <div class="wrap cols">
+      <div class="col-a">
+        <h2 class="text-title">登記開幕禮</h2>
+        <p class="mt-6 text-lead text-soft">留下聯絡方式，中壢首站一開幕就通知你。</p>
+      </div>
+      <div class="col-b lg:row-span-2">
+        <ApiForm endpoint="guests" submitLabel="登記開幕禮" successTitle="登記完成" successBody="中壢首站開幕時，我們會用 Email 告訴你怎麼領。" purpose="通知開幕與會員禮">
+          <Field name="name" label="姓名" required autocomplete="name" />
+          <div class="grid gap-x-[var(--gap)] gap-y-8 sm:grid-cols-2">
+            <Field name="email" label="Email" type="email" required autocomplete="email" />
+            <Field name="phone" label="手機" type="tel" autocomplete="tel" />
+          </div>
+          <fieldset data-field="interests">
+            <legend class="text-sm font-medium">想體驗的服務<span class="ml-1 font-normal text-soft">（選填）</span></legend>
+            <div class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+              {interests.map((i) => (
+                <label class="flex min-h-11 items-center gap-2.5">
+                  <input type="checkbox" name="interests" value={i.value} class="size-[1.125rem] accent-cherry" />{i.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </ApiForm>
+      </div>
+      <div class="col-a lg:self-end">
+        <h3 class="text-sub">專屬 APP 準備中</h3>
+        <p class="mt-1 text-soft">上線之後，這些事用手機就能完成。</p>
+        <ul class="rows mt-5">
+          {app.map((a) => <li class="py-3.5">{a}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

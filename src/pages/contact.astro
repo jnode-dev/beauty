@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ApiForm from '../components/ApiForm.astro';
+import Field from '../components/Field.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const topics = [
+  { value: 'space', label: '租用空間' },
+  { value: 'course', label: '課程' },
+  { value: 'partner', label: '場地合作' },
+  { value: 'location', label: '新據點開幕通知' },
+  { value: 'other', label: '其他' },
+];
+const shortcuts = [
+  { href: '/booking', label: '預約空間', body: '想好日期了，直接看空檔' },
+  { href: '/guests#register', label: '登記開幕禮', body: '中壢首站一開幕就通知你' },
+  { href: '/faq', label: '常見問題', body: '價格、門禁、課程與合作' },
+];
+---
+
+<Base title="聯絡我們" description="想租空間、問課程、談場地合作，或等新據點開幕，都可以在這裡留言。">
+  <div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
+    <PageHead current="聯絡我們" title={['聯絡我們']} lead="想租空間、問課程、談場地合作，都可以在這裡留言。" />
+    <div class="cols mt-16 gap-y-20! lg:mt-24">
+      <div class="col-b lg:row-start-1">
+      <ApiForm
+        endpoint="inquiries"
+        submitLabel="送出訊息"
+        successTitle="收到你的訊息了"
+        successBody="我們會用 Email 回覆你。"
+        purpose="回覆這則訊息"
+      >
+        <Field name="topic" label="想聊什麼" type="select" required options={topics} />
+        <div class="grid gap-x-[var(--gap)] gap-y-8 sm:grid-cols-2">
+          <Field name="name" label="姓名" required autocomplete="name" />
+          <Field name="phone" label="手機" type="tel" autocomplete="tel" />
+        </div>
+        <Field name="email" label="Email" type="email" required autocomplete="email" />
+        <Field name="message" label="訊息" type="textarea" required hint="場地合作請附上地址、坪數和目前用途。" />
+      </ApiForm>
+      </div>
+      <aside class="col-a self-start lg:row-start-1">
+        <h2 class="text-heading">也許你在找</h2>
+        <ul class="rows mt-6">
+          {
+            shortcuts.map((s) => (
+              <li class="py-5">
+                <a href={url(s.href)} class="link">{s.label}</a>
+                <p class="mt-2 text-soft">{s.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          (site.email || site.phone) && (
+            <p class="mt-6">
+              {site.phone && <span class="block">電話：{site.phone}</span>}
+              {site.email && <a class="link" href={`mailto:${site.email}`}>{site.email}</a>}
+            </p>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const topic = new URLSearchParams(location.search).get('topic');
+  const select = document.querySelector<HTMLSelectElement>('select[name="topic"]')!;
+  if (topic && [...select.options].some((o) => o.value === topic)) select.value = topic;
+</script>

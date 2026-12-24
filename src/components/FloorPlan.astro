@@ -1,0 +1,71 @@
+---
+/**
+ * 中壢首站平面示意。面積比例依企劃：包廂 45%、美甲 20%、接待 18%、公共 17%，總計約 45 坪。
+ * 牆先畫成完整外框，門洞用底色線段切開，兩側再收短牆，線才會對齊。
+ */
+const W = 640;
+const roomW = W / 4;
+const roomH = 200;
+const H = 440;
+const x1 = 200; // 公共區｜接待區
+const x2 = 412; // 接待區｜美甲區
+const rooms = [0, 1, 2, 3];
+---
+
+<svg viewBox={`-1.5 -1.5 ${W + 3} ${H + 34}`} role="img" aria-labelledby="plan-title plan-desc" class="h-auto w-full">
+  <title id="plan-title">中壢首站平面示意圖</title>
+  <desc id="plan-desc">上排是 4 間獨立包廂，下排由左到右為公共與進修交流區、接待區、美甲區，入口在接待區。</desc>
+
+  <!-- 地坪 -->
+  <rect x="0" y="0" width={W} height={roomH} fill="#ecd8d4"></rect>
+  <rect x="0" y={roomH} width={x1} height={H - roomH} fill="#e4dcda"></rect>
+  <rect x={x1} y={roomH} width={x2 - x1} height={H - roomH} fill="#ffffff"></rect>
+  <rect x={x2} y={roomH} width={W - x2} height={H - roomH} fill="#dcb1af"></rect>
+
+  <!-- 牆：門洞處直接不畫 -->
+  <g stroke="#4a0e18" stroke-width="3" stroke-linecap="butt" fill="none">
+    <path d={`M${x1 + 74} ${H}H0V0H${W}V${H}H${x1 + 138}`}></path>
+    {rooms.slice(1).map((i) => <path d={`M${i * roomW} 0V${roomH}`} />)}
+    <path d={`M0 ${roomH}H${roomW - 58}${rooms.slice(1).map((i) => `M${i * roomW - 22} ${roomH}H${(i + 1) * roomW - 58}`).join('')}M${W - 22} ${roomH}H${W}`}></path>
+    <path d={`M${x1} ${roomH}V${roomH + 34}M${x1} ${roomH + 104}V${H}M${x2} ${roomH}V${roomH + 34}M${x2} ${roomH + 104}V${H}`}></path>
+  </g>
+  <!-- 門扇開啟方向 -->
+  <g stroke="#4a0e18" stroke-width="1" fill="none" opacity="0.7">
+    {rooms.map((i) => <path d={`M${(i + 1) * roomW - 58} ${roomH}v-36a36 36 0 0 1 36 36`} />)}
+  </g>
+
+  <!-- 家具 -->
+  <g fill="#ffffff" stroke="#4a0e18" stroke-width="1">
+    {
+      rooms.map((i) => (
+        <g transform={`translate(${i * roomW} 0)`}>
+          <rect x="24" y="24" width="50" height="104" rx="10" />
+          <path d="M24 50h50" />
+          <circle cx="106" cy="38" r="12" />
+        </g>
+      ))
+    }
+    <rect x="28" y={roomH + 34} width="112" height="38" rx="6"></rect>
+    {[56, 112].map((x) => <circle cx={x} cy={roomH + 92} r="11" />)}
+    <path d={`M${x1 + 48} ${roomH + 34}h100a19 19 0 0 1 0 38h-100z`}></path>
+    <circle cx={x1 + 98} cy={roomH + 92} r="11"></circle>
+    {
+      [0, 1].map((i) => (
+        <g transform={`translate(${x2 + 34 + i * 88} ${roomH + 34})`}>
+          <rect x="0" y="22" width="72" height="32" rx="5" />
+          <circle cx="36" cy="6" r="11" />
+          <circle cx="36" cy="70" r="11" />
+        </g>
+      ))
+    }
+  </g>
+
+  <g fill="#1c1113" class="font-sans">
+    {rooms.map((i) => <text x={i * roomW + 24} y="164" font-size="17">包廂 {i + 1}</text>)}
+    <text x={x1 / 2} y={H - 56} font-size="17" text-anchor="middle">公共與</text>
+    <text x={x1 / 2} y={H - 32} font-size="17" text-anchor="middle">進修交流區</text>
+    <text x={(x1 + x2) / 2} y={H - 32} font-size="17" text-anchor="middle">接待區</text>
+    <text x={(x2 + W) / 2} y={H - 32} font-size="17" text-anchor="middle">美甲區</text>
+    <text x={x1 + 106} y={H + 24} font-size="15" text-anchor="middle">入口</text>
+  </g>
+</svg>

@@ -1,0 +1,132 @@
+---
+import Logo from './Logo.astro';
+import { mainNav } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  /** 疊在深色主視覺上，捲動後才變成白底 */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+
+const current = Astro.url.pathname.replace(/\/$/, '');
+const isActive = (href: string) => {
+  const target = url(href).replace(/\/$/, '');
+  return current === target || current.startsWith(`${target}/`);
+};
+const sides = [mainNav.slice(0, 3), mainNav.slice(3)];
+---
+
+<header
+  data-header
+  data-overlay={overlay ? '' : undefined}
+  class:list={[
+    'group/header inset-x-0 top-0 z-40 transition-colors duration-300',
+    overlay
+      ? 'fixed text-white data-solid:bg-paper data-solid:text-ink'
+      : 'sticky bg-paper text-ink',
+  ]}
+>
+  <div class="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-6">
+    {
+      sides.map((items, i) => (
+        <nav aria-label={i === 0 ? '主選單' : '主選單（續）'} class:list={['hidden xl:block', i === 1 && 'xl:order-3']}>
+          <ul class:list={['flex items-center gap-9 text-[0.95rem]', i === 1 && 'justify-end']}>
+            {items.map((item) => (
+              <li>
+                <a
+                  href={url(item.href)}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class="relative block py-2 after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            {i === 1 && (
+              <li>
+                <a href={url('/booking')} class="block border border-current px-5 py-2 transition-colors hover:border-cherry hover:bg-cherry hover:text-white">
+                  預約空間
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      ))
+    }
+    <button
+      type="button"
+      class="-ml-1 flex h-11 items-center gap-3 justify-self-start px-1 text-[0.95rem] xl:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span aria-hidden="true" class="relative block h-2.5 w-6">
+        <span class="absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300 in-aria-expanded:translate-y-[5px] in-aria-expanded:rotate-45"></span>
+        <span class="absolute inset-x-0 bottom-0 h-px bg-current transition-transform duration-300 in-aria-expanded:-translate-y-[4px] in-aria-expanded:-rotate-45"></span>
+      </span>
+      <span data-menu-label>選單</span>
+    </button>
+    <a href={url('/')} aria-label="Beauty Hub 美業共享基地首頁" class="justify-self-center xl:order-2"><Logo /></a>
+    <a href={url('/booking')} class="flex h-11 items-center justify-self-end px-1 text-[0.95rem] xl:hidden">預約</a>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    aria-label="行動版選單"
+    hidden
+    class="on-dark absolute inset-x-0 top-full h-[calc(100dvh-5rem)] overflow-y-auto bg-wine xl:hidden"
+  >
+    <ul class="wrap pt-6">
+      {
+        mainNav.map((item) => (
+          <li class="border-b border-line">
+            <a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined} class="block py-4 font-display text-[1.75rem] aria-[current=page]:text-blush">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="wrap flex flex-wrap items-center gap-x-8 gap-y-5 py-9">
+      <a href={url('/booking')} class="btn btn-white">預約空間</a>
+      <a href={url('/faq')} class="link">常見問題</a>
+      <a href={url('/contact')} class="link">聯絡我們</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = header.querySelector<HTMLElement>('#mobile-menu')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+
+  const syncTone = () => {
+    if ('overlay' in header.dataset) header.toggleAttribute('data-solid', scrollY > 40 || !menu.hidden);
+  };
+  addEventListener('scroll', syncTone, { passive: true });
+  syncTone();
+
+  function setOpen(open: boolean) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? '關閉' : '選單';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    syncTone();
+  }
+
+  toggle.addEventListener('click', () => setOpen(menu.hidden === true));
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  matchMedia('(min-width: 80rem)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
+</script>

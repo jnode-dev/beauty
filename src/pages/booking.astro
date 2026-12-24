@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SlotBoard from '../components/SlotBoard.astro';
+import ApiForm from '../components/ApiForm.astro';
+import Field from '../components/Field.astro';
+import { flagship } from '../data/locations';
+import { ntd, planById, slotTimes } from '../data/plans';
+
+const month = planById('month');
+const modes = [
+  { value: 'slots', title: '挑時段', body: '時租或單日，自動算最划算的價格' },
+  { value: 'month', title: '月租', body: `${ntd(month.price)}／月，固定時段` },
+];
+---
+
+<Base title="預約空間" description="線上看中壢首站的空檔，挑 3 小時或一整天，也可以登記月租。">
+  <div class="bg-blush"><div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
+    <PageHead current="預約空間" title={['預約空間']} lead="中壢首站正在籌備開幕，送出預約後，會有專人聯絡你確認時段。" />
+
+    <div class="mt-14 lg:mt-16" data-booking>
+      <ApiForm
+        endpoint="bookings"
+        submitLabel="送出預約"
+        successTitle="收到你的預約了"
+        successBody="我們會盡快聯絡你確認時段，確認後預約才算成立。"
+        purpose="處理預約與聯絡"
+        split
+      >
+        <input type="hidden" name="location" value={flagship.slug} />
+
+        <fieldset>
+          <legend class="sr-only">想怎麼租</legend>
+          <div class="grid grid-cols-2 gap-x-[var(--gap)]">
+            {
+              modes.map((m, i) => (
+                <label class="cursor-pointer border-t border-wine/35 pt-4 transition-[border-color,box-shadow] hover:border-wine has-checked:border-cherry has-checked:shadow-[inset_0_2px_0_var(--color-cherry)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-cherry">
+                  <input type="radio" name="mode" value={m.value} checked={i === 0} class="sr-only" />
+                  <span>
+                    <span class="block font-display text-heading">{m.title}</span>
+                    <span class="mt-1 block text-sm text-soft">{m.body}</span>
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div data-panel="slots" data-field="slots" class="mt-12">
+          <h2 class="sr-only">選日期和時段</h2>
+          <SlotBoard variant="form" />
+          <p data-field-error hidden role="alert" class="mt-2 font-medium text-cherry"></p>
+        </div>
+
+        <fieldset data-panel="month" hidden disabled class="mt-12">
+          <legend class="sr-only">月租需求</legend>
+          <div class="grid gap-x-[var(--gap)] gap-y-9 sm:grid-cols-3">
+            <Field name="date" label="希望開始日期" type="date" required />
+            <Field name="spaceType" label="位置" type="select" required options={[{ value: 'room', label: '獨立包廂' }, { value: 'nail', label: '美甲座位' }]} />
+            <Field name="preferredSlot" label="固定時段" type="select" required options={slotTimes.map((t) => ({ value: t.start, label: `${t.start}–${t.end}` }))} />
+          </div>
+        </fieldset>
+
+        <Fragment slot="fields">
+          <h2 class="text-heading">聯絡資料</h2>
+          <Field name="name" label="姓名" required autocomplete="name" />
+          <Field name="phone" label="手機" type="tel" required autocomplete="tel" />
+          <Field name="email" label="Email" type="email" required autocomplete="email" />
+          <Field
+            name="service"
+            label="主要服務"
+            type="select"
+            required
+            options={[
+              { value: 'nail', label: '美甲' },
+              { value: 'lash', label: '美睫' },
+              { value: 'beauty', label: '一般美容' },
+              { value: 'teaching', label: '教學' },
+            ]}
+          />
+          <Field name="note" label="備註" type="textarea" hint="例如想加購的設備，或同行的人數。" />
+        </Fragment>
+      </ApiForm>
+    </div>
+  </div></div>
+</Base>
+
+<script>
+  import type { SlotBoard } from '../scripts/slot-board';
+  import type { CollectDetail } from '../scripts/api-form';
+  import { dayFromToday } from '../lib/dates';
+
+  const root = document.querySelector<HTMLElement>('[data-booking]')!;
+  const form = root.querySelector('form')!;
+  const board = root.querySelector<SlotBoard>('slot-board')!;
+  const slotsPanel = root.querySelector<HTMLElement>('[data-panel="slots"]')!;
+  const monthPanel = root.querySelector<HTMLFieldSetElement>('[data-panel="month"]')!;
+  const slotsError = slotsPanel.querySelector<HTMLElement>(':scope > [data-field-error]')!;
+  const radios = [...form.querySelectorAll<HTMLInputElement>('input[name="mode"]')];
+
+  monthPanel.querySelector<HTMLInputElement>('input[type="date"]')!.min = dayFromToday(1);
+
+  function setMode(mode: string) {
+    const isMonth = mode === 'month';
+    slotsPanel.hidden = isMonth;
+    monthPanel.hidden = !isMonth;
+    monthPanel.disabled = !isMonth;
+    radios.forEach((r) => (r.checked = r.value === mode));
+  }
+
+  if (new URLSearchParams(location.search).get('mode') === 'month') setMode('month');
+  radios.forEach((r) => r.addEventListener('change', () => setMode(r.value)));
+  board.addEventListener('slotchange', (e) => {
+    if ((e as CustomEvent).detail) slotsError.hidden = true;
+  });
+
+  form.addEventListener('collect', (e) => {
+    const { payload, errors } = (e as CustomEvent<CollectDetail>).detail;
+    if (payload.mode !== 'slots') return;
+    const { selection } = board;
+    if (!selection) {
+      errors.slots = '請先點一片空白的甲片，選好時段。';
+      return;
+    }
+    payload.date = selection.date;
+    payload.spaceId = selection.spaceId;
+    payload.slots = selection.slots;
+  });
+</script>

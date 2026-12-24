@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import SplitHero from '../../components/SplitHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Steps from '../../components/Steps.astro';
+import Price from '../../components/Price.astro';
+import classroom from '../../assets/photos/class.jpg';
+import { courses } from '../../data/courses';
+import { url } from '../../lib/url';
+
+const path = [
+  { title: '上課', body: '零基礎也跟得上，小班動手練。' },
+  { title: '考照', body: '有模擬考和檢定輔導，準備好再上場。' },
+  { title: '接案', body: '用結業優惠，在基地接第一批客人。' },
+  { title: '進修', body: '成為租客會員，進修課都免費。' },
+];
+---
+
+<Base title="考照與創業課程" description="美容丙級證照班 NT$16,800、美甲美睫創業班 NT$24,800，以及租客會員免費進修課。結業後可直接在基地接案。">
+  <SplitHero current="考照課程" title={['學好技術', '也學會接案']} lead="在這裡上課，考到證照之後，也在這裡接第一位客人。" image={classroom} alt="講師在工作床旁示範，學員圍著觀看" caption="課程情境示意圖" tone="cherry" />
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead title={['三種課程']} lead={'以下是預估學費，\n實際費用與開課日期以招生公告為準。'} />
+      <ul class="rows">
+        {
+          courses.map((c) => (
+            <li>
+              <a href={url(`/courses/${c.slug}`)} class="group cols gap-y-4! py-10">
+                <h3 class="text-heading transition-colors duration-300 group-hover:text-cherry lg:col-span-4">{c.nameParts.map((part) => <span class="ph">{part}</span>)}</h3>
+                <div class="lg:col-span-4 lg:col-start-7">
+                  <p>{c.summary}</p>
+                  <p class="mt-2 text-soft">適合{c.audience}</p>
+                </div>
+                <div class="mt-3 lg:col-span-2 lg:mt-0 lg:text-right">
+                  <Price value={c.tuition} class="text-[2.25rem]" />
+                  <p class="mt-2.5 text-soft">{c.hours ? `${c.hours} 小時` : ''}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blush">
+    <div class="wrap">
+      <SectionHead title={['從學生到美業師']} />
+      <Steps items={path} />
+    </div>
+  </section>
+</Base>

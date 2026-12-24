@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import SplitHero from '../../components/SplitHero.astro';
+import Lines from '../../components/Lines.astro';
+import lounge from '../../assets/photos/lounge.jpg';
+import { flagship, locations } from '../../data/locations';
+import { url } from '../../lib/url';
+
+const partners = [
+  { title: '既有美容院', body: '把空著的座位或包廂開放預約。時段、清潔、設備責任和收費，我們會先談清楚。' },
+  { title: '店面', body: '適合做成直營據點。需要房東同意分租，建物用途也要符合規定。' },
+  { title: '舊商辦', body: '原本就有隔間，很適合改成包廂和教室。我們會先確認能不能做美業使用。' },
+  { title: '百貨與商場櫃位', body: '用短期快閃的方式，先到新城市和客人見面。' },
+];
+---
+
+<Base title="據點空間" description="Beauty Hub 首站位於桃園中壢，約 45 坪，設有 4 間獨立包廂與 2 個美甲座位。台北、台中、高雄規劃中。">
+  <SplitHero current="據點空間" title={['從中壢開始', '走向全台']} lead={'先把第一站做好，再一個城市一個城市走。\n據點多了，月租會員就能跨區預約。'} image={lounge} alt="中壢首站空間示意：玻璃隔間的包廂與等候區" caption="空間示意圖" tone="blush" position="22% 50%">
+    <a href={url(`/locations/${flagship.slug}`)} class="btn btn-primary mt-9">看中壢首站</a>
+  </SplitHero>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead title={['全台據點']} />
+      <ul class="rows">
+        {
+          locations.map((l) => (
+            <li>
+              <a href={url(l === flagship ? `/locations/${l.slug}` : '/contact?topic=location')} class="group cols gap-y-2! py-8 lg:items-baseline">
+                <h3 class="text-title transition-colors duration-300 group-hover:text-cherry lg:col-span-3">{l.city}</h3>
+                <p class="lg:col-span-3">
+                  {l === flagship ? <span class="font-medium text-cherry">{l.name}，{l.statusLabel}</span> : <span class="text-soft">{l.statusLabel}</span>}
+                </p>
+                <p class="text-soft lg:col-span-4">{l.summary}</p>
+                <span class="mt-2 justify-self-start lg:col-span-2 lg:mt-0 lg:justify-self-end"><span class="link">{l === flagship ? '看空間配置' : '開幕時通知我'}</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark bg-wine" id="partner">
+    <div class="wrap cols">
+      <div class="col-a">
+        <h2 class="text-title"><Lines text={['有空著的場地', '一起合作']} /></h2>
+        <p class="mt-6 max-w-[24rem] text-lead text-soft">整間店面，或是幾個空下來的座位，都可以跟我們聊聊。</p>
+        <a href={url('/contact?topic=partner')} class="btn btn-white mt-9">洽談場地合作</a>
+      </div>
+      <dl class="col-b grid gap-x-[var(--gap)] gap-y-14 sm:grid-cols-2">
+        {
+          partners.map((p) => (
+            <div class="rule">
+              <dt class="font-display text-sub">{p.title}</dt>
+              <dd class="mt-3 text-soft">{p.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</Base>

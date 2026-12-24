@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import SplitHero from '../components/SplitHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Price from '../components/Price.astro';
+import bottles from '../assets/renders/bottles.jpg';
+import ShopCalculator from '../components/ShopCalculator.astro';
+import FaqList from '../components/FaqList.astro';
+import { addon, ntd, plans } from '../data/plans';
+import { faqs } from '../data/faq';
+import { url } from '../lib/url';
+
+const rows: { label: string; values: [string, string, string] }[] = [
+  { label: '怎麼用', values: ['任選一個 3 小時時段', '同一個位置用一整天', '每月固定時段都是你的'] },
+  { label: '適合', values: plans.map((p) => p.fit) as [string, string, string] },
+  { label: '押金', values: ['免押金', '免押金', '免押金'] },
+  { label: '進修課', values: ['成為租客會員後可參加', '免費報名', '免費且優先報名'] },
+  { label: '說明', values: plans.map((p) => p.note) as [string, string, string] },
+];
+const links = ['/booking', '/booking', '/booking?mode=month'];
+const cta = ['預約時段', '預約一天', '登記月租'];
+---
+
+<Base title="方案價格" description="體驗時租 NT$500／3 小時、單日租用 NT$1,200／天、全台會員月租 NT$12,000／月。還能試算和自己開店差多少。">
+  <SplitHero current="方案價格" title={['三種租法', '都免押金']} lead="先從 3 小時開始，客人多了，再換更划算的方案。" image={bottles} alt="三瓶指甲油並排，深紅、玫瑰粉與裸色" tone="mist">
+    <a href="#calculator" class="link mt-9 inline-block">和自己開店比比看</a>
+  </SplitHero>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="hidden overflow-hidden lg:block">
+        <table class="-mr-[var(--gap)] w-[calc(100%+var(--gap))] table-fixed border-collapse text-left">
+          <caption class="sr-only">三種租用方案比較</caption>
+          <thead>
+            <tr class="align-bottom">
+              <td class="border-b border-ink"></td>
+              {
+                plans.map((p) => (
+                  <th scope="col" class="border-b border-ink pb-10 pr-[var(--gap)] font-normal">
+                    <span class="flex items-baseline justify-between gap-3">
+                      <span class="font-display text-heading">{p.name}</span>
+                      <span class="text-soft">{p.per}</span>
+                    </span>
+                    <Price value={p.price} class="num-lg mt-12 text-[clamp(3.25rem,1.9rem+2.5vw,5rem)]" />
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr class="border-b border-line align-top">
+                  <th scope="row" class="py-4.5 pr-[var(--gap)] font-medium">{r.label}</th>
+                  {r.values.map((v) => <td class="py-4.5 pr-[var(--gap)] text-soft">{v}</td>)}
+                </tr>
+              ))
+            }
+            <tr>
+              <td></td>
+              {cta.map((label, i) => <td class="pr-[var(--gap)] pt-9"><a href={url(links[i])} class:list={['btn w-full', i === 0 ? 'btn-primary' : 'btn-line']}>{label}</a></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="space-y-16 lg:hidden">
+        {
+          plans.map((p, i) => (
+            <section class="rule">
+              <div class="flex items-baseline justify-between gap-4">
+                <h2 class="text-heading">{p.name}</h2>
+                <p class="text-soft">{p.per}</p>
+              </div>
+              <Price value={p.price} class="num-lg mt-8 text-[4rem]" />
+              <dl class="mt-8 border-t border-line">
+                {rows.map((r) => (
+                  <div class="grid grid-cols-[4.5rem_1fr] border-b border-line py-3">
+                    <dt class="font-medium">{r.label}</dt>
+                    <dd class="text-soft">{r.values[i]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a href={url(links[i])} class:list={['btn mt-7 w-full', i === 0 ? 'btn-primary' : 'btn-line']}>{cta[i]}</a>
+            </section>
+          ))
+        }
+      </div>
+
+      <div class="mt-20 grid gap-x-[var(--gap)] gap-y-2 border-y border-line py-7 lg:grid-cols-4 lg:items-baseline">
+        <h2 class="text-sub">{addon.name}</h2>
+        <p class="text-soft lg:col-span-2">{addon.summary}</p>
+        <p>{ntd(addon.price)} 起／{addon.unit}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark bg-wine" id="calculator">
+    <div class="wrap">
+      <SectionHead title={['和自己開店', '比比看']} lead={'拖動甲片調整數字。\n接一樣多的客人，看看兩種做法一個月各能留下多少。'} />
+      <ShopCalculator />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap cols">
+      <h2 class="col-a text-title">租用常見問題</h2>
+      <div class="col-b"><FaqList items={faqs.filter((f) => f.group === '租用空間')} /></div>
+    </div>
+  </section>
+</Base>

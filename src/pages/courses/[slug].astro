@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import SplitHero from '../../components/SplitHero.astro';
+import Lines from '../../components/Lines.astro';
+import Price from '../../components/Price.astro';
+import classroom from '../../assets/photos/class.jpg';
+import nailRoom from '../../assets/photos/nail-room.jpg';
+import bottles from '../../assets/renders/bottles.jpg';
+import ApiForm from '../../components/ApiForm.astro';
+import Field from '../../components/Field.astro';
+import { courses, type Course } from '../../data/courses';
+import { ntd } from '../../data/plans';
+import { url } from '../../lib/url';
+import type { ImageMetadata } from 'astro';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.slug }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+const { course } = Astro.props;
+const paid = course.tuition > 0;
+const art = {
+  'beauty-level-c': { image: classroom, alt: '講師在工作床旁示範，學員圍著觀看', tone: 'wine', position: '82% 50%' },
+  'nail-lash-startup': { image: bottles, alt: '三瓶指甲油並排', tone: 'blush' },
+  'member-workshops': { image: nailRoom, alt: '美甲工作桌與美容床', tone: 'cherry' },
+}[course.slug]! as { image: ImageMetadata; alt: string; tone: 'wine' | 'blush' | 'cherry'; position?: string };
+const facts = [
+  ...(course.hours ? [{ k: '時數', v: `${course.hours} 小時` }] : []),
+  { k: paid ? '內含' : '資格', v: course.tuitionNote.replace(/^[含贈]/, '') },
+  { k: '適合', v: course.audience },
+];
+---
+
+<Base title={course.name} description={`${course.name}：${course.summary}${paid ? `學費 ${ntd(course.tuition)}，共 ${course.hours} 小時。` : ''}`}>
+  <SplitHero current={course.name} crumbs={[{ href: '/courses', label: '考照課程' }]} title={course.nameParts} phrases lead={course.summary} {...art}>
+    {paid && <a href="#enroll" class:list={['btn mt-9', art.tone === 'blush' ? 'btn-primary' : 'btn-white']}>登記報名</a>}
+  </SplitHero>
+
+  <section class="section">
+    <div class="wrap cols">
+      <div class="col-a">
+        <h2 class="text-title">學費</h2>
+        <Price value={course.tuition} class="num-lg mt-8 text-[clamp(4rem,2.9rem+2.9vw,6rem)]" />
+        <dl class="rows mt-12">
+          {
+            facts.map((f) => (
+              <div class="grid grid-cols-[5rem_1fr] py-4">
+                <dt class="text-soft">{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="col-b">
+        <h2 class="text-title">課程內容</h2>
+        <dl class="rows mt-10">
+          {
+            course.topics.map((t) => (
+              <div class="py-7">
+                <dt class="font-display text-heading">{t.title}</dt>
+                <dd class="mt-2 text-soft">{t.body}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark bg-cherry-deep">
+    <div class="wrap cols">
+      <h2 class="col-a text-title">{course.after.title}</h2>
+      <div class="col-b lg:pt-2">
+        <p class="font-display text-heading"><Lines text={course.after.headline} /></p>
+        <p class="mt-5 max-w-[34rem] text-lead text-soft">{course.after.body}</p>
+        <a href={url('/pricing')} class="link mt-9 inline-block">看租用方案</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    paid && (
+      <section class="section bg-blush" id="enroll">
+        <div class="wrap cols">
+          <div class="col-a">
+            <h2 class="text-title">登記報名</h2>
+            <p class="mt-6 max-w-[24rem] text-lead text-soft">登記不收費。開課日期確定後，我們會依登記順序聯絡你。</p>
+          </div>
+          <div class="col-b">
+          <ApiForm endpoint="enrollments" submitLabel="送出登記" successTitle="登記完成" successBody="開課日期確定後，我們會依登記順序聯絡你。" purpose="安排課程與聯絡">
+            <input type="hidden" name="course" value={course.slug} />
+            <div class="grid gap-x-[var(--gap)] gap-y-8 sm:grid-cols-2">
+              <Field name="name" label="姓名" required autocomplete="name" />
+              <Field name="phone" label="手機" type="tel" required autocomplete="tel" />
+              <Field name="email" label="Email" type="email" required autocomplete="email" />
+              <Field
+                name="experience"
+                label="目前經驗"
+                type="select"
+                required
+                options={[
+                  { value: 'none', label: '零基礎' },
+                  { value: 'some', label: '學過一些，還沒接案' },
+                  { value: 'working', label: '已經在接案' },
+                ]}
+              />
+            </div>
+            <Field name="note" label="想先問的問題" type="textarea" />
+          </ApiForm>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

@@ -1,0 +1,107 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SplitHero from '../components/SplitHero.astro';
+import Lines from '../components/Lines.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Steps from '../components/Steps.astro';
+import nailRoom from '../assets/photos/nail-room.jpg';
+import lounge from '../assets/photos/lounge.jpg';
+import { addon, ntd } from '../data/plans';
+import { url } from '../lib/url';
+
+const situations = [
+  { who: '剛考到證照', plan: '先租 3 小時，接一位客人，把流程走過一遍。', href: '/booking', cta: '預約體驗時租' },
+  { who: '熟客越來越多', plan: '月租固定時段，客人都知道去哪裡找你。', href: '/booking?mode=month', cta: '登記月租' },
+  { who: '下班後想接案', plan: '平日晚上租一個時段，或在週末包下一整天。', href: '/booking', cta: '挑時段' },
+  { who: '想找地方開課', plan: '公共區可以變成教室，先跟我們聊聊人數和設備。', href: '/contact?topic=space', cta: '洽談開課' },
+];
+const steps = [
+  { title: '挑時段', body: '選好位置和時間，價格當場就算好。' },
+  { title: '收到確認', body: '我們會給你電子門禁密碼，在預約的時段內有效。' },
+  { title: '到場接案', body: '床、桌椅、照明和洗手設備都備好了，帶工具和材料來就行。' },
+  { title: '清潔離場', body: '照清潔規範收拾好，留給下一位美業師。' },
+];
+const included = ['美甲座位或獨立包廂', '通風、照明與用電', '洗手與消毒區', '客人等候區', '休息區與儲物櫃', '租客免費進修課'];
+const extras = ['高階儀器租用', '耗材購買', '櫃檯接待', '代為清潔', '攝影空間'];
+---
+
+<Base title="美業師進駐" description="美甲師、美睫師和美容師可以時租、日租或月租 Beauty Hub 的座位與包廂，不用押金和裝潢，還有免費進修課。">
+  <SplitHero
+    current="美業師進駐"
+    title={['有手藝', '就能開工']}
+    lead={'開店最花錢的是店租和裝潢，這兩件事交給我們。\n你用多久，就付多久。'}
+    image={nailRoom}
+    alt="美甲工作桌與美容床，牆上陳列各色甲油"
+    caption="空間示意圖"
+    tone="wine"
+  >
+    <a href={url('/booking')} class="btn btn-white mt-9">預約空間</a>
+  </SplitHero>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead title={['你是哪一種美業師']} />
+      <ul class="rows">
+        {
+          situations.map((s) => (
+            <li>
+              <a href={url(s.href)} class="group cols gap-y-2! py-7 lg:items-baseline">
+                <h3 class="text-heading transition-colors duration-300 group-hover:text-cherry lg:col-span-6">{s.who}</h3>
+                <p class="text-soft lg:col-span-4 lg:col-start-7">{s.plan}</p>
+                <span class="mt-2 justify-self-start lg:col-span-2 lg:mt-0 lg:justify-self-end"><span class="link">{s.cta}</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section bg-blush">
+    <div class="wrap">
+      <SectionHead title={['從預約到離場']} lead="專屬 APP 還在開發，現在用網站就能預約。" />
+      <Steps items={steps} />
+    </div>
+  </section>
+
+  <section class="overflow-hidden">
+    <div class="wrap cols gap-y-0!">
+      <div class="bleed-l drift max-lg:aspect-[4/3] lg:col-span-5">
+        <Image src={lounge} alt="接待吧台與窗邊等候區" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 80vw, 100vw" quality={88} style="object-position:66% 50%" />
+      </div>
+      <div class="col-b space-y-16 py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
+        <div>
+          <h2 class="text-heading">租金已包含</h2>
+          <ul class="mt-6 grid grid-cols-2 gap-x-6 border-t border-ink sm:gap-x-[var(--gap)]">
+            {included.map((i) => <li class="border-b border-line py-3.5">{i}</li>)}
+          </ul>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 class="text-heading">可以再加購</h2>
+            <p class="text-soft">每次 {ntd(addon.price)} 起，或依專案計價</p>
+          </div>
+          <ul class="mt-6 grid grid-cols-2 gap-x-6 border-t border-ink sm:gap-x-[var(--gap)]">
+            {extras.map((i) => <li class="border-b border-line py-3.5">{i}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark bg-wine">
+    <div class="wrap cols gap-y-16!">
+      <div class="col-a">
+        <h2 class="text-title"><Lines text={['你的客人', '我們一起寵']} /></h2>
+        <p class="mt-6 text-lead text-soft">在基地預約的顧客，每個月都能領護手霜、面膜或身體乳。讓客人多一個回來找你的理由。</p>
+        <a href={url('/guests')} class="link mt-9 inline-block">看顧客會員禮遇</a>
+      </div>
+      <div class="lg:col-span-5 lg:col-start-7">
+        <h2 class="text-title"><Lines text={['這裡', '不做醫美']} /></h2>
+        <p class="mt-6 text-lead text-soft">美甲、美睫、護膚和彩妝都歡迎。注射、雷射等醫療行為，每個據點都不能做。</p>
+        <a href={url('/rules')} class="link mt-9 inline-block">看場地使用規範</a>
+      </div>
+    </div>
+  </section>
+</Base>

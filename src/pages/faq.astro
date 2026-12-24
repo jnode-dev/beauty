@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FaqList from '../components/FaqList.astro';
+import { faqs } from '../data/faq';
+import { url } from '../lib/url';
+
+const groups = [...new Set(faqs.map((f) => f.group))];
+---
+
+<Base title="常見問題" description="租用空間、課程、顧客禮遇與場地合作的常見問題。">
+  <div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
+    <PageHead current="常見問題" title={['常見問題']} />
+    <div class="mt-16 space-y-16 lg:mt-24 lg:space-y-24">
+      {
+        groups.map((group) => (
+          <section class="cols gap-y-5!">
+            <h2 class="col-a text-heading">{group}</h2>
+            <div class="col-b"><FaqList items={faqs.filter((f) => f.group === group)} /></div>
+          </section>
+        ))
+      }
+      <section class="cols gap-y-3! lg:items-baseline">
+        <h2 class="col-a text-heading">沒找到答案嗎</h2>
+        <p class="col-b"><a href={url('/contact')} class="link">直接問我們</a></p>
+      </section>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SplitHero from '../components/SplitHero.astro';
+import Lines from '../components/Lines.astro';
+import lounge from '../assets/photos/lounge.jpg';
+import { site, team } from '../data/site';
+import { url } from '../lib/url';
+
+const phases = [
+  { title: '籌備中壢首站', body: '訪談美業師，確認場地和法規，準備裝修與網站。', now: true },
+  { title: '開幕試營運', body: '送出開幕禮，課程開始招生，迎接第一批租客會員。', now: false },
+  { title: '走進其他城市', body: '直營和合作據點一起展開，月租會員可以跨區預約。', now: false },
+];
+---
+
+<Base title="關於我們" description="開店資金高、地點受限、缺少資源，Beauty Hub 美業共享基地想替美業師解決這些問題，從桃園中壢開始。">
+  <SplitHero current="關於我們" title={['好手藝', '值得一個好位置']} image={lounge} alt="玻璃隔間的包廂與等候區" caption="空間示意圖" tone="mist" position="74% 50%" />
+
+  <section class="section">
+    <div class="wrap cols">
+      <h2 class="col-a text-title"><Lines text={['技術早就夠好', '只差一個地方']} /></h2>
+      <div class="col-b max-w-[36rem] space-y-6 text-lead text-soft lg:pt-3">
+        <p>自己開店，要先拿出一大筆錢、簽下長約，還得守在同一個地點。</p>
+        <p>Beauty Hub 把一間店拆成一段一段的時間。剛起步就租 3 小時，客人多了再租一整個月，設備、清潔規範和門禁都由基地打理。</p>
+        <p>還沒入行也沒關係，先從考照課程開始，結業後就在這裡接第一批客人。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-blush">
+    <div class="wrap">
+      <SectionHead title={['目前的進度']} />
+      <ol class="grid gap-x-[var(--gap)] gap-y-12 lg:grid-cols-3">
+        {
+          phases.map((p) => (
+            <li class:list={['rule', p.now && 'border-t-cherry! shadow-[inset_0_2px_0_var(--color-cherry)]']}>
+              <p class:list={['text-sm', p.now ? 'font-medium text-cherry' : 'text-soft']}>{p.now ? '進行中' : '接下來'}</p>
+              <h3 class="mt-10 text-heading">{p.title}</h3>
+              <p class="mt-2 max-w-[24rem] text-soft">{p.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-dark bg-wine">
+    <div class="wrap cols">
+      <div class="col-a">
+        <h2 class="text-title">團隊</h2>
+        {site.projectNotice && <p class="mt-6 max-w-[24rem] text-lead text-soft">Beauty Hub 是行銷管理課程的專題，由我們四個人一起完成。</p>}
+        <a href={url('/contact')} class="link mt-9 inline-block">聯絡我們</a>
+      </div>
+      <ul class="col-b grid gap-x-[var(--gap)] gap-y-14 sm:grid-cols-2">
+        {team.map((name) => <li class="rule font-display text-heading">{name}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

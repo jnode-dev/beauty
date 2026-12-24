@@ -1,0 +1,197 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ArtPicture from '../components/ArtPicture.astro';
+import SlotBoard from '../components/SlotBoard.astro';
+import Price from '../components/Price.astro';
+import Lines from '../components/Lines.astro';
+import SectionHead from '../components/SectionHead.astro';
+import hero from '../assets/renders/hero.jpg';
+import heroPortrait from '../assets/renders/hero-portrait.jpg';
+import gifts from '../assets/renders/gifts.jpg';
+import giftsPortrait from '../assets/renders/gifts-portrait.jpg';
+import bottles from '../assets/renders/bottles.jpg';
+import lounge from '../assets/photos/lounge.jpg';
+import nailRoom from '../assets/photos/nail-room.jpg';
+import classroom from '../assets/photos/class.jpg';
+import { plans } from '../data/plans';
+import { courses } from '../data/courses';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const figures = [
+  { n: '45', unit: '坪', label: '全區坪數' },
+  { n: '4', unit: '間', label: '獨立包廂' },
+  { n: '2', unit: '座', label: '美甲座位' },
+];
+---
+
+<Base overlayHeader>
+  <section class="on-dark relative flex min-h-[max(38rem,100svh)] items-end overflow-hidden bg-wine">
+    <ArtPicture
+      landscape={hero}
+      portrait={heroPortrait}
+      eager
+      alt="整齊排列的亮面甲片，深紅、裸粉與珍珠色交錯，其中一格只有空白的輪廓"
+      position="100% 50%"
+      class="absolute inset-0 h-full w-full object-cover [@media(max-aspect-ratio:3/2)]:object-[74%_50%]!"
+    />
+    <div class="hero-shade absolute inset-x-0 top-0 h-56"></div>
+    <div class="wrap relative pb-14 lg:pb-[clamp(3.5rem,8vh,5.5rem)]">
+      <h1 class="text-hero"><Lines text={site.slogan} /></h1>
+      <p class="mt-7 text-lead text-white/90 lg:mt-8"><span class="ph">每一片甲片，都是一段可以租下的時間。</span><br class="max-sm:hidden" /><span class="ph">空著的那一片，留給你。</span></p>
+      <a href={url('/booking')} class="btn btn-white mt-9">預約首租體驗</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead title={['帶著手藝來', '其他交給我們']} lead={'不用押金，也不用裝潢。\n送走客人，收拾好就能下班。'} />
+      <div class="cols gap-y-10!">
+        <figure class="lg:col-span-8">
+          <div class="drift aspect-[4/3] lg:aspect-auto lg:h-[clamp(26rem,40vw,42rem)]">
+            <Image src={nailRoom} alt="美甲座位與美容床，牆上陳列各色甲油" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 62vw, 100vw" quality={88} />
+          </div>
+          <figcaption class="mt-4 flex flex-wrap gap-x-4">
+            <span class="font-medium">座位和包廂</span>
+            <span class="text-soft">美甲座有專屬的通風和照明，包廂有門禁和隔間</span>
+          </figcaption>
+        </figure>
+        <figure class="lg:col-span-4">
+          <div class="drift aspect-[4/3] lg:aspect-auto lg:h-[clamp(26rem,40vw,42rem)]">
+            <Image src={classroom} alt="講師在工作床旁示範，學員圍著觀看" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 64vw, 100vw" quality={88} style="object-position:47% 50%" />
+          </div>
+          <figcaption class="mt-4 flex flex-wrap gap-x-4">
+            <span class="font-medium">進修課</span>
+            <span class="text-soft">租客會員免費參加</span>
+          </figcaption>
+        </figure>
+      </div>
+      <a href={url('/pros')} class="link mt-12 inline-block">看看怎麼進駐</a>
+    </div>
+  </section>
+
+  <section class="section bg-blush" id="board">
+    <div class="wrap">
+      <SlotBoard variant="hero">
+        <h2 class="text-title"><Lines text={['挑一片空的', '就是你的']} /></h2>
+        <p class="mt-6 max-w-[30rem] text-lead text-soft">這是中壢首站的時段表，一片是 3 小時。<span class="ph">同一個位置選滿 3 片，自動改算單日價。</span></p>
+      </SlotBoard>
+    </div>
+  </section>
+
+  <section class="bg-mist">
+    <div class="wrap cols gap-y-0!">
+      <div class="col-a flex flex-col py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
+        <h2 class="text-title">中壢首站</h2>
+        <p class="mt-6 max-w-[30rem] text-lead text-soft">第一個據點正在籌備開幕。除了包廂和美甲座，還有接待區，以及平常休息、上課變教室的交流區。</p>
+        <dl class="mt-14 grid grid-cols-3 gap-x-5 lg:mt-auto lg:pt-14">
+          {
+            figures.map((f) => (
+              <div class="rule flex flex-col">
+                <dt class="text-sm text-soft">{f.label}</dt>
+                <dd class="mt-5 flex items-baseline gap-1.5">
+                  <span class="num num-lg text-[clamp(3rem,2.4rem+1.9vw,4.5rem)]">{f.n}</span>
+                  <span>{f.unit}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a href={url('/locations/zhongli')} class="link mt-12 self-start">看空間配置</a>
+      </div>
+      <div class="col-b bleed-r drift max-lg:order-first max-lg:aspect-[4/3] lg:min-h-[44rem]">
+        <Image src={lounge} alt="基地示意：玻璃隔間的包廂，中央是接待吧台，窗邊有等候沙發" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 80vw, 100vw" quality={88} style="object-position:64% 50%" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead title={['用多久', '付多少']} lead="先租 3 小時試試看，客人多了，再換成單日或月租。" />
+      <ul class="grid gap-x-[var(--gap)] gap-y-14 lg:grid-cols-3">
+        {
+          plans.map((plan) => (
+            <li>
+              <a href={url(plan.id === 'month' ? '/booking?mode=month' : '/booking')} class="plan rule group block h-full">
+                <span class="flex items-baseline justify-between gap-4">
+                  <h3 class="text-heading">{plan.name}</h3>
+                  <span class="text-soft">{plan.per}</span>
+                </span>
+                <Price value={plan.price} class="num-lg mt-16 text-[clamp(4rem,2.9rem+2.9vw,6rem)] transition-colors duration-300 group-hover:text-cherry lg:mt-24" />
+                <span class="mt-7 block max-w-[22rem] text-soft">{plan.summary}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={url('/pricing')} class="link mt-14 inline-block">比較三種方案</a>
+    </div>
+  </section>
+
+  <section class="overflow-hidden bg-blush/60">
+    <div class="wrap cols gap-y-0!">
+      <div class="bleed-l drift max-lg:aspect-[4/3] lg:col-span-5 lg:min-h-[42rem]">
+        <Image src={bottles} alt="三瓶指甲油並排，深紅、玫瑰粉與裸色" widths={[640, 1000, 1500]} sizes="(min-width: 1024px) 46vw, 100vw" quality={90} />
+      </div>
+      <div class="col-b flex flex-col justify-center py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
+        <h2 class="text-title"><Lines text={['還沒有證照', '就從這裡開始']} /></h2>
+        <ul class="rows mt-12">
+          {
+            courses.map((course) => (
+              <li>
+                <a href={url(`/courses/${course.slug}`)} class="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-6">
+                  <span class="font-display text-heading transition-colors duration-300 group-hover:text-cherry">{course.name}</span>
+                  <Price value={course.tuition} class="justify-self-end text-[1.75rem]" />
+                  <span class="mt-1 text-soft">{course.short}</span>
+                  <span class="mt-1 text-right text-soft">{course.hours ? `${course.hours} 小時` : '租客會員'}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-dark relative overflow-hidden bg-cherry-deep">
+    <ArtPicture landscape={gifts} portrait={giftsPortrait} alt="顧客會員禮：外出盥洗包、護手霜、面膜與身體乳" position="78% 50%" class="h-[clamp(44rem,150vw,54rem)] w-full object-cover lg:h-[clamp(36rem,46vw,52rem)]" />
+    <div class="absolute inset-0 flex items-start lg:items-center">
+      <div class="wrap pt-16 lg:pt-0">
+        <h2 class="text-title"><Lines text={['來做指甲', '帶份禮物回家']} /></h2>
+        <p class="mt-6 text-lead text-white/90"><span class="ph">開幕期間來就送外出盥洗包，</span><br /><span class="ph">之後每個月都有不同的會員禮。</span></p>
+        <a href={url('/guests')} class="btn btn-white mt-9">看顧客禮遇</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* 讓選單在亮色甲片上也讀得清楚；多段漸層避免看出邊界 */
+  .hero-shade {
+    background: linear-gradient(
+      to bottom,
+      rgb(33 4 8 / 0.9),
+      rgb(33 4 8 / 0.74) 24%,
+      rgb(33 4 8 / 0.4) 52%,
+      rgb(33 4 8 / 0.12) 80%,
+      transparent
+    );
+  }
+  .plan {
+    position: relative;
+  }
+  .plan::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 3px;
+    background: var(--color-cherry);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .plan:is(:hover, :focus-visible)::before {
+    transform: none;
+  }
+</style>

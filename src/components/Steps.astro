@@ -1,0 +1,19 @@
+---
+/** 四步驟。上緣線、大數字、標題、說明各自對齊 */
+interface Props {
+  items: { title: string; body: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ol class="grid gap-x-[var(--gap)] gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+  {
+    items.map((s, i) => (
+      <li class="rule">
+        <span class="num num-lg block text-[clamp(3.25rem,2.75rem+1.4vw,4.75rem)] text-cherry" aria-hidden="true">{i + 1}</span>
+        <h3 class="mt-10 text-heading">{s.title}</h3>
+        <p class="mt-2 max-w-[19rem] text-soft">{s.body}</p>
+      </li>
+    ))
+  }
+</ol>

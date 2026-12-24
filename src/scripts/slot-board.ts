@@ -1,0 +1,209 @@
+import { getAvailability, type Availability } from '../lib/api';
+import { dayFromToday, describeDay } from '../lib/dates';
+import { setPrice } from '../lib/price';
+import { quoteSlots } from '../lib/quote';
+import { ntd, planById } from '../data/plans';
+
+/** 已預約時段的甲油色，對應 src/assets/nails/ 的檔名。rouge 保留給「已選」 */
+const SHADES = ['oxblood', 'rose', 'chrome', 'cherry', 'nude', 'mauve', 'pearl'];
+
+export interface SlotSelection {
+  date: string;
+  spaceId: string;
+  spaceName: string;
+  slots: string[];
+  price: number;
+}
+
+const isOpen = (button: HTMLButtonElement) => button.dataset.state === 'open';
+
+class SlotBoard extends HTMLElement {
+  #dates: string[] = [];
+  #date = '';
+  #spaceId = '';
+  #slots = new Set<string>();
+  #request = 0;
+
+  connectedCallback() {
+    const params = new URLSearchParams(location.search);
+    const isForm = this.dataset.variant === 'form';
+    const dayButtons = this.#all<HTMLButtonElement>('[data-day]');
+    this.#dates = dayButtons.map((_, i) => dayFromToday(i + 1));
+
+    dayButtons.forEach((button, i) => {
+      const { md, weekday } = describeDay(this.#dates[i]);
+      button.querySelector('[data-day-week]')!.textContent = weekday.replace(/^週/, '');
+      const [month, day] = md.split('/');
+      button.querySelector('[data-day-month]')!.textContent = `${month} 月 `;
+      button.querySelector('[data-day-date]')!.textContent = day;
+      button.addEventListener('click', () => this.#load(this.#dates[i]));
+    });
+
+    const dateInput = this.querySelector<HTMLInputElement>('[data-date-input]');
+    if (dateInput) {
+      dateInput.min = this.#dates[0];
+      dateInput.addEventListener('change', () => {
+        if (dateInput.value && dateInput.validity.valid) this.#load(dateInput.value);
+      });
+    }
+
+    this.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const slot = target.closest<HTMLButtonElement>('.slot');
+      if (slot) return this.#toggle(slot);
+      const allDay = target.closest<HTMLElement>('[data-all-day]');
+      if (allDay) this.#selectAllDay(allDay.dataset.space!);
+    });
+
+    const requested = params.get('date');
+    const start = isForm && requested && requested >= this.#dates[0] ? requested : this.#dates[0];
+    this.#load(start).then(() => {
+      if (isForm) this.#restore(params.get('space'), params.get('slots'));
+    });
+  }
+
+  get selection(): SlotSelection | null {
+    if (this.#slots.size === 0) return null;
+    const slots = [...this.#slots].sort();
+    return {
+      date: this.#date,
+      spaceId: this.#spaceId,
+      spaceName: this.#slotsOf(this.#spaceId)[0].dataset.spaceName!,
+      slots,
+      price: quoteSlots(slots.length).price,
+    };
+  }
+
+  async #load(date: string) {
+    const id = ++this.#request;
+    this.#date = date;
+    this.#clear();
+    this.#all('[data-day]').forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(this.#dates[i] === date)),
+    );
+    this.querySelector('[data-date-label]')!.textContent = describeDay(date).full;
+    const dateInput = this.querySelector<HTMLInputElement>('[data-date-input]');
+    if (dateInput) dateInput.value = date;
+    this.#all<HTMLButtonElement>('.slot').forEach((s) => this.#paint(s, 'loading'));
+
+    const error = this.querySelector<HTMLElement>('[data-error]')!;
+    error.hidden = true;
+    try {
+      const data = await getAvailability(this.dataset.location!, date);
+      if (id === this.#request) this.#render(data);
+    } catch (e) {
+      if (id !== this.#request) return;
+      error.textContent = `時段載入失敗。${(e as Error).message}`;
+      error.hidden = false;
+    }
+  }
+
+  #render(data: Availability) {
+    let shade = [...data.date].reduce((sum, c) => sum + c.charCodeAt(0), 0);
+    for (const space of data.spaces) {
+      const buttons = this.#slotsOf(space.id);
+      for (const slot of space.slots) {
+        const button = buttons.find((b) => b.dataset.start === slot.start);
+        if (!button) continue;
+        // 每次換 3 色，讓相鄰的甲片不會同色
+        button.style.setProperty('--shade', `var(--nail-${SHADES[(shade += 3) % SHADES.length]})`);
+        this.#paint(button, slot.status);
+      }
+      const allDay = this.querySelector<HTMLButtonElement>(`[data-all-day][data-space="${space.id}"]`);
+      if (allDay) allDay.disabled = space.slots.some((s) => s.status !== 'open');
+    }
+  }
+
+  #paint(button: HTMLButtonElement, state: 'loading' | 'open' | 'booked') {
+    const pressed = button.getAttribute('aria-pressed') === 'true';
+    const space = button.dataset.spaceName;
+    const status = { loading: '載入中', open: pressed ? '已選' : '可預約', booked: '已被預約' }[state];
+    button.dataset.state = state;
+    button.disabled = state !== 'open';
+    button.setAttribute('aria-label', `${space} ${button.dataset.start} 到 ${button.dataset.end}，${status}`);
+    button.querySelector('[data-slot-label]')!.textContent = state === 'open' && pressed ? '已選' : '';
+  }
+
+  #toggle(button: HTMLButtonElement) {
+    const spaceId = button.dataset.space!;
+    // 一筆預約只對應一個位置，換位置就重新選
+    if (spaceId !== this.#spaceId) this.#clear();
+    this.#spaceId = spaceId;
+    this.#set(button, !this.#slots.has(button.dataset.start!));
+    this.#update();
+  }
+
+  #selectAllDay(spaceId: string) {
+    this.#clear();
+    this.#spaceId = spaceId;
+    this.#slotsOf(spaceId).filter(isOpen).forEach((b) => this.#set(b, true));
+    this.#update();
+  }
+
+  #restore(spaceId: string | null, slots: string | null) {
+    const wanted = slots?.split(',') ?? [];
+    const buttons = this.#slotsOf(spaceId ?? '').filter((b) => isOpen(b) && wanted.includes(b.dataset.start!));
+    if (buttons.length === 0) return;
+    this.#spaceId = spaceId!;
+    buttons.forEach((b) => this.#set(b, true));
+    this.#update();
+  }
+
+  #set(button: HTMLButtonElement, on: boolean) {
+    if (on) this.#slots.add(button.dataset.start!);
+    else this.#slots.delete(button.dataset.start!);
+    button.setAttribute('aria-pressed', String(on));
+    this.#paint(button, 'open');
+  }
+
+  #clear() {
+    this.#all<HTMLButtonElement>('.slot[aria-pressed="true"]').forEach((b) => this.#set(b, false));
+    this.#slots.clear();
+    this.#update();
+  }
+
+  #update() {
+    const summary = this.querySelector<HTMLElement>('[data-summary]')!;
+    const cta = this.querySelector<HTMLAnchorElement>('[data-cta]');
+    const selection = this.selection;
+
+    if (!selection) {
+      summary.textContent = '點一片空白的甲片，價格馬上算好。';
+    } else {
+      const { plan, saved } = quoteSlots(selection.slots.length);
+      const price = document.createElement('span');
+      price.className = 'price num-lg text-[3.25rem] text-ink';
+      setPrice(price, selection.price);
+      const detail = document.createElement('span');
+      detail.className = 'mt-3 block';
+      detail.textContent =
+        `${describeDay(selection.date).full}${selection.spaceName}，${selection.slots.length} 個時段` +
+        (saved > 0 ? `。改用${planById(plan).name}計價，省 ${ntd(saved)}` : '');
+      summary.replaceChildren(price, detail);
+    }
+    if (cta) {
+      cta.hidden = !selection;
+      if (selection) {
+        const query = new URLSearchParams({
+          date: selection.date,
+          space: selection.spaceId,
+          slots: selection.slots.join(','),
+        });
+        cta.href = `${this.dataset.bookingUrl}?${query}`;
+      }
+    }
+    this.dispatchEvent(new CustomEvent('slotchange', { bubbles: true, detail: selection }));
+  }
+
+  #slotsOf(spaceId: string) {
+    return this.#all<HTMLButtonElement>('.slot').filter((b) => b.dataset.space === spaceId);
+  }
+
+  #all<T extends HTMLElement = HTMLElement>(selector: string) {
+    return [...this.querySelectorAll<T>(selector)];
+  }
+}
+
+customElements.define('slot-board', SlotBoard);
+
+export type { SlotBoard };

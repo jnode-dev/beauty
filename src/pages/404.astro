@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import hero from '../assets/renders/hero.jpg';
+import { url } from '../lib/url';
+---
+
+<Base title="找不到這一頁" noindex overlayHeader>
+  <section class="on-dark relative flex min-h-svh items-end overflow-hidden bg-wine">
+    <Image src={hero} alt="" widths={[1100, 1600, 2200]} sizes="100vw" loading="eager" class="absolute inset-0 h-full w-full object-cover object-right max-lg:opacity-45" />
+    <div class="wrap relative pb-20">
+      <h1 class="text-hero">這一片是空的</h1>
+      <p class="mt-6 max-w-sm text-lead text-white/90">找不到這一頁，網址可能換過或打錯了。</p>
+      <div class="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a href={url('/')} class="btn btn-white">回首頁</a>
+        <a href={url('/booking')} class="link">預約空間</a>
+      </div>
+    </div>
+  </section>
+</Base>

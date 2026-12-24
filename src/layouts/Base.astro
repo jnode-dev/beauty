@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/bodoni-moda/opsz.css';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/noto-sans-tc';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { asset } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** 頁首疊在深色主視覺上 */
+  overlayHeader?: boolean;
+}
+
+const { title, description = site.description, noindex = false, overlayHeader = false } = Astro.props;
+const fullTitle = title ? `${title}｜Beauty Hub 美業共享基地` : `Beauty Hub 美業共享基地｜美甲座位與美容包廂租借`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(asset('/og.jpg'), Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:site_name" content="Beauty Hub 美業共享基地" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2"
+    >
+      跳到主要內容
+    </a>
+    <Header overlay={overlayHeader} />
+    <main id="main" class="flex-1"><slot /></main>
+    <Footer />
+  </body>
+</html>

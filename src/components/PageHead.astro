@@ -1,0 +1,48 @@
+---
+import { url } from '../lib/url';
+import Lines from './Lines.astro';
+
+interface Props {
+  /** 每段一行 */
+  title: string[];
+  /** 各段是同一個詞，放得下就排成一行，例如課名 */
+  phrases?: boolean;
+  /** 可用 \n 換行 */
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+  current: string;
+  /** 併排在色塊主視覺裡：麵包屑靠上、標題靠下 */
+  stacked?: boolean;
+}
+const { title, phrases = false, lead, crumbs = [], current, stacked = false } = Astro.props;
+---
+
+<div class:list={[stacked ? 'flex h-full flex-col justify-between gap-16' : 'cols gap-y-12']}>
+  <nav aria-label="目前位置" class:list={['text-sm text-soft', !stacked && 'lg:col-span-12']}>
+    <ol class="flex flex-wrap gap-x-2.5">
+      {
+        [{ href: '/', label: '首頁' }, ...crumbs].map((c) => (
+          <li class="after:ml-2.5 after:content-['/']">
+            <a href={url(c.href)} class="hover:underline">{c.label}</a>
+          </li>
+        ))
+      }
+      <li aria-current="page">{current}</li>
+    </ol>
+  </nav>
+  {
+    stacked ? (
+      <div>
+        <h1 class="text-title">{phrases ? title.map((t) => <span class="ph">{t}</span>) : <Lines text={title} />}</h1>
+        {lead && <p class="mt-6 max-w-[34rem] whitespace-pre-line text-lead text-soft">{lead}</p>}
+        <slot />
+      </div>
+    ) : (
+      <Fragment>
+        <h1 class="text-title lg:col-span-6"><Lines text={title} /></h1>
+        {lead && <p class="col-b max-w-[34rem] self-end whitespace-pre-line text-lead text-soft">{lead}</p>}
+        <slot />
+      </Fragment>
+    )
+  }
+</div>

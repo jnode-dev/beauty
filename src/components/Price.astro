@@ -1,0 +1,10 @@
+---
+interface Props {
+  value: number;
+  class?: string;
+  [data: `data-${string}`]: string;
+}
+const { value, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={['price', className]} {...rest}>{value === 0 ? <b>免費</b> : <><small>NT$</small><b>{(value < 0 ? '−' : '') + Math.abs(value).toLocaleString('en-US')}</b></>}</span>

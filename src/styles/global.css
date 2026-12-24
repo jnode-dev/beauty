@@ -1,0 +1,369 @@
+@import 'tailwindcss';
+
+/* 中文標題。套件的 css 會連舊格式 woff 一起打包，所以只引用 woff2 */
+@font-face {
+  font-family: 'LINE Seed TW';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/line-seed-tw/files/line-seed-tw-chinese-traditional-400-normal.woff2') format('woff2');
+}
+
+@theme {
+  --color-ink: #1c1113;
+  --color-soft: #6b5a5d;
+  --color-paper: #ffffff;
+  --color-mist: #f5f2f1;
+  --color-blush: #ecd8d4;
+  --color-line: #dcd1cf;
+  --color-cherry: #a80f2b;
+  --color-cherry-deep: #7c0a1f;
+  --color-wine: #4a0e18;
+  --color-night: #210408;
+
+  --font-sans: 'Hanken Grotesk Variable', 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei',
+    system-ui, sans-serif;
+  /* 標題：英文與數字用 Bodoni，中文用 LINE Seed TW。只載入一般體，標題不要再設其他字重 */
+  --font-display: 'Bodoni Moda Variable', 'LINE Seed TW', 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+
+  /* 字級只有這七階：hero / title / heading / sub / lead / base / sm */
+  --text-hero: clamp(min(2.6rem, 11.6vw), 1.2rem + 4.7vw, 6rem);
+  --text-hero--line-height: 1.2;
+  --text-hero--font-weight: 400;
+  --text-title: clamp(2rem, 1.2rem + 2.2vw, 3.75rem);
+  --text-title--line-height: 1.28;
+  --text-title--font-weight: 400;
+  --text-heading: clamp(1.4rem, 1.25rem + 0.55vw, 1.85rem);
+  --text-heading--line-height: 1.45;
+  --text-heading--font-weight: 400;
+  --text-sub: clamp(1.15rem, 1.1rem + 0.2vw, 1.3rem);
+  --text-sub--line-height: 1.55;
+  --text-sub--font-weight: 400;
+  --text-lead: clamp(1.0625rem, 1rem + 0.15vw, 1.1875rem);
+  --text-lead--line-height: 1.9;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.7;
+
+  --breakpoint-3xl: 112rem;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@layer base {
+  :root {
+    /* 版面：12 欄，欄距 2rem。右欄一律從第 7 欄開始（.col-b） */
+    --gap: 2rem;
+    --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+    /* 從版心延伸到視窗邊緣的距離 */
+    --bleed: calc(var(--gutter) + max(0px, (100vw - 104rem) / 2));
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    /* 只在詞界換行，詞界由 src/middleware.ts 標記 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  /* 短段落各行長度平均，不會最後一行只剩一兩個字 */
+  p,
+  dd {
+    text-wrap: balance;
+  }
+  li,
+  td {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-cherry);
+    color: #fff;
+  }
+  /* 使用者輸入的字不一定在裁切後的字體裡，統一用系統字體才不會混雜 */
+  input,
+  textarea {
+    font-family: 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cherry);
+    outline-offset: 4px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-timeline: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 104rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .section {
+    padding-block: clamp(4.5rem, 2.75rem + 5.2vw, 9rem);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3rem;
+  }
+  .bleed-l,
+  .bleed-r {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  @media (min-width: 64rem) {
+    .cols {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+    .col-a {
+      grid-column: 1 / span 5;
+    }
+    .col-b {
+      grid-column: 7 / span 6;
+    }
+    .bleed-l {
+      margin-inline: calc(var(--bleed) * -1) 0;
+    }
+    .bleed-r {
+      margin-inline: 0 calc(var(--bleed) * -1);
+    }
+  }
+
+  /* 區塊開頭：左邊標題，右邊說明，最後一行基線對齊 */
+  .section-head {
+    row-gap: 1.25rem;
+    align-items: end;
+    align-items: last baseline;
+    margin-bottom: clamp(2.5rem, 1.75rem + 2.4vw, 4.25rem);
+  }
+
+  /* 橫線清單 */
+  .rows {
+    border-top: 1px solid var(--color-ink);
+  }
+  .on-dark .rows {
+    border-top-color: rgb(255 255 255 / 0.55);
+  }
+  .rows > * {
+    border-bottom: 1px solid var(--color-line);
+  }
+  /* 並排卡片共用的上緣線 */
+  .rule {
+    border-top: 1px solid var(--color-ink);
+    padding-top: 1.25rem;
+  }
+  .on-dark .rule {
+    border-top-color: rgb(255 255 255 / 0.55);
+  }
+
+  .on-dark {
+    --color-soft: #d9bfbf;
+    --color-line: rgb(255 255 255 / 0.22);
+    color: #fff;
+  }
+  .bg-blush {
+    --color-soft: #5c4549;
+    --color-line: rgb(67 10 21 / 0.2);
+  }
+
+  /* 標題中不可拆開的詞組 */
+  .ph {
+    display: inline-block;
+  }
+
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.5rem 2rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: color 0.35s;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill, var(--color-wine));
+    transform: translateY(101%);
+    transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .btn:hover::after {
+    transform: none;
+  }
+  .btn-primary {
+    background: var(--color-cherry);
+    color: #fff;
+  }
+  .btn-line {
+    border: 1px solid currentColor;
+  }
+  .btn-line:hover {
+    color: #fff;
+  }
+  .btn-white {
+    --fill: var(--color-cherry);
+    background: #fff;
+    color: var(--color-wine);
+  }
+  .btn-white:hover {
+    color: #fff;
+  }
+  .on-dark .btn-line {
+    --fill: #fff;
+  }
+  .on-dark .btn-line:hover {
+    color: var(--color-wine);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .link {
+    padding-bottom: 0.3em;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    transition: background-size 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+
+  /* Bodoni 的細線粗細由 opsz 控制：小字用 14，大數字用 .num-lg 的 26 */
+  .num,
+  .price > b {
+    font-variation-settings: 'opsz' var(--opsz, 14);
+  }
+  .num-lg {
+    --opsz: 26;
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  /* 金額：小寫的 NT$ 加上 Bodoni 數字 */
+  .price {
+    display: inline-flex;
+    align-items: baseline;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .price > small {
+    margin-right: 0.45em;
+    font-family: var(--font-sans);
+    font-size: max(0.23em, 0.8125rem);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+  .price > b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.015em;
+  }
+
+  /* 照片隨捲動緩慢移動；不支援的瀏覽器就是靜態照片 */
+  .drift {
+    overflow: hidden;
+  }
+  .drift > img,
+  .drift > picture > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @supports (animation-timeline: view()) {
+    .drift > img,
+    .drift > picture > img {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from {
+        transform: scale(1.07) translateY(-2.5%);
+      }
+      to {
+        transform: scale(1.07) translateY(2.5%);
+      }
+    }
+  }
+
+  .prose-legal h2 {
+    margin-top: 3rem;
+    margin-bottom: 0.75rem;
+    font-size: var(--text-sub);
+  }
+  .prose-legal > h2:first-child {
+    margin-top: 0;
+  }
+  .prose-legal :is(p, ul) + :is(p, ul) {
+    margin-top: 0.75rem;
+  }
+  .prose-legal :is(p, li) {
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+  .prose-legal ul {
+    list-style: disc;
+    padding-left: 1.2rem;
+  }
+  .prose-legal li + li {
+    margin-top: 0.35rem;
+  }
+  .prose-legal li::marker {
+    color: var(--color-cherry);
+  }
+}

@@ -1,0 +1,59 @@
+---
+import { footerNav, site } from '../data/site';
+import { url } from '../lib/url';
+import Lines from './Lines.astro';
+import Wordmark from './Wordmark.astro';
+
+const contacts = [
+  site.phone && { label: site.phone, href: `tel:${site.phone.replace(/[^\d+]/g, '')}` },
+  site.email && { label: site.email, href: `mailto:${site.email}` },
+  site.lineUrl && { label: 'LINE 官方帳號', href: site.lineUrl },
+  site.instagramUrl && { label: 'Instagram', href: site.instagramUrl },
+].filter((c) => !!c);
+---
+
+<footer class="on-dark overflow-hidden bg-night">
+  <div class="wrap pt-[clamp(4rem,2.75rem+4vw,7rem)]">
+    <div class="cols">
+      <div class="col-a">
+        <p class="font-display text-heading"><Lines text={site.slogan} /></p>
+        {
+          contacts.length > 0 && (
+            <ul class="mt-7 space-y-3">
+              {contacts.map((c) => (
+                <li>
+                  <a class="link" href={c.href}>
+                    {c.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+      <nav aria-label="頁尾選單" class="col-b grid grid-cols-2 gap-x-[var(--gap)] gap-y-10 sm:grid-cols-3">
+        {
+          footerNav.map((group) => (
+            <div>
+              <h2 class="text-sm text-soft">{group.title}</h2>
+              <ul class="mt-3">
+                {group.links.map((l) => (
+                  <li>
+                    <a href={url(l.href)} class="inline-block py-1.5 text-[0.9375rem] hover:underline hover:underline-offset-4">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+    <div class="cols mt-16 gap-y-3! text-sm text-soft lg:mt-24">
+      <p class="lg:col-span-6">{site.projectNotice ?? `© ${new Date().getFullYear()} ${site.name} ${site.nameZh}`}</p>
+      <p class="col-b"><a href={url('/privacy')} class="hover:text-white">隱私權政策</a></p>
+    </div>
+    <div class="mt-10 text-wine"><Wordmark /></div>
+  </div>
+</footer>

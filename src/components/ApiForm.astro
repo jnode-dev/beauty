@@ -1,0 +1,49 @@
+---
+/** 表單外框：驗證、送出、錯誤與完成畫面由 src/scripts/api-form.ts 處理。 */
+import { isDemo, type EndpointName } from '../lib/api';
+import { url } from '../lib/url';
+
+interface Props {
+  endpoint: EndpointName;
+  submitLabel: string;
+  successTitle: string;
+  successBody: string;
+  purpose: string;
+  /** 寬螢幕時分兩欄：預設 slot 在左，fields slot 與送出按鈕在右側白底欄 */
+  split?: boolean;
+}
+const { endpoint, submitLabel, successTitle, successBody, purpose, split = false } = Astro.props;
+---
+
+<div data-form-shell>
+  <form data-endpoint={endpoint} novalidate class:list={[split ? 'cols lg:items-start' : 'space-y-8']}>
+    {split ? <div class="lg:col-span-6"><slot /></div> : <slot />}
+    <div class:list={['space-y-8', split && 'bg-paper p-6 sm:p-10 lg:col-span-5 lg:col-start-8']}>
+    <slot name="fields" />
+    <div data-field="consent">
+      <label class="flex items-start gap-3">
+        <input type="checkbox" name="consent" required data-label="個資同意" data-missing="請先勾選同意，我們才能處理你的資料。" aria-describedby="f-consent-error" class="mt-1 size-[1.125rem] shrink-0 accent-cherry" />
+        <span class="text-[0.9375rem]">我同意 Beauty Hub 為了{purpose}使用以上資料，並已閱讀<a class="link" href={url('/privacy')}>隱私權政策</a>。</span>
+      </label>
+      <p id="f-consent-error" data-field-error hidden class="mt-1.5 text-sm font-medium text-cherry"></p>
+    </div>
+    <p data-form-error hidden role="alert" class="bg-blush px-5 py-4 text-cherry-deep"></p>
+    <div>
+      <button type="submit" class="btn btn-primary min-w-48">{submitLabel}</button>
+      {isDemo && <p class="mt-3 text-sm text-soft">網站目前是示範模式，按下後不會傳送或儲存任何資料。</p>}
+    </div>
+    </div>
+  </form>
+  <div data-form-done hidden class="on-dark bg-wine p-8 sm:p-12">
+    <h3 tabindex="-1" class="text-heading outline-none">{isDemo ? '示範完成' : successTitle}</h3>
+    <p class="mt-3">
+      {isDemo ? '欄位都填對了，但資料沒有送出。正式開放後，按下按鈕就會交給我們處理。' : successBody}
+    </p>
+    <p data-reference hidden class="mt-3">編號：<strong class="num text-2xl"></strong></p>
+    <button type="button" data-form-again class="link mt-6 cursor-pointer">再填一次</button>
+  </div>
+</div>
+
+<script>
+  import '../scripts/api-form';
+</script>

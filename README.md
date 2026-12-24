@@ -1,0 +1,54 @@
+# Beauty Hub 美業共享基地官網
+
+Astro 7、TypeScript、Tailwind CSS 4，輸出純靜態網站。
+
+## 開發
+
+需要 Node.js 22.23.4 以上。
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run check    # 型別檢查
+npm run build    # 輸出到 dist/
+```
+
+## 內容在哪裡改
+
+| 內容 | 檔案 |
+|---|---|
+| 聯絡方式、選單、團隊、頁尾聲明 | `src/data/site.ts` |
+| 方案、價格、每日時段 | `src/data/plans.ts` |
+| 據點與座位 | `src/data/locations.ts` |
+| 課程 | `src/data/courses.ts` |
+| 常見問題 | `src/data/faq.ts` |
+| 試算器預設值 | `src/lib/calculator.ts` |
+| 品牌顏色、字體 | `src/styles/global.css` |
+| 照片 | `src/assets/photos/` |
+| 主視覺與產品圖（3D 渲染） | `src/assets/renders/` |
+| 時段表的甲片 | `src/assets/nails/`，檔名就是色名，要和 `src/scripts/slot-board.ts` 的 `SHADES` 一致 |
+
+`site.ts` 裡的電話、Email、LINE、Instagram 目前是 `null`，填上後會自動出現在頁尾與聯絡頁。
+
+## 串接後端
+
+目前是示範模式：時段是範例資料，表單不會傳送任何內容。複製 `.env.example` 為 `.env`，填入 `PUBLIC_API_BASE_URL` 就會改用後端。規格見 [docs/api.md](docs/api.md)。
+
+## 部署到 GitHub Pages
+
+1. 把專案推到 GitHub repo 的 `main` 分支。
+2. repo 的 Settings → Pages，Source 選 **GitHub Actions**。
+3. 之後每次推送 `main` 都會自動建置上線。
+
+網址與子路徑會自動帶入，換 repo 名稱或自訂網域都不用改程式。後端網址設在 Settings → Secrets and variables → Actions → Variables 的 `PUBLIC_API_BASE_URL`。
+
+## 字體
+
+建置時會把中文字體裁到只剩網站用到的字（`integrations/subset-fonts.mjs`）。新增文字後重新建置即可，不需要另外處理。
+
+## 排版規則
+
+- 版面是 12 欄格線，左欄用 `.col-a`，右欄用 `.col-b`（一律從第 7 欄開始）。區塊開頭用 `SectionHead`。
+- 字級只有七階，定義在 `src/styles/global.css`：hero、title、heading、sub、lead、base、sm。
+- 標題不加標點，要停頓就換行，分段寫成陣列交給 `Lines`。
+- 內文只會在詞與詞之間換行，詞界由 `src/middleware.ts` 自動標記，寫文案時不用處理。

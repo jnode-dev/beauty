@@ -1,0 +1,9 @@
+---
+/** 標題分行。標題不加標點，停頓的地方就換行；字串內不會被拆開。 */
+interface Props {
+  text: string[];
+}
+const { text } = Astro.props;
+---
+
+{text.map((line, i) => <>{i > 0 && <br />}<span class="ph">{line}</span></>)}

@@ -1,0 +1,212 @@
+---
+/** 淨利試算：在基地接案，和自己開店，一個月各留下多少。邏輯在 src/lib/calculator.ts。 */
+import { defaults, compare, type CalculatorInput } from '../lib/calculator';
+import { ntd, planById } from '../data/plans';
+import { getImage } from 'astro:assets';
+import Price from './Price.astro';
+import nude from '../assets/nails/nude.png';
+
+const work: { key: keyof CalculatorInput; label: string; unit: string; min: number; max: number; step: number }[] = [
+  { key: 'days', label: '每月工作天數', unit: '天', min: 1, max: 26, step: 1 },
+  { key: 'slotsPerDay', label: '每天使用時段（每段 3 小時）', unit: '段', min: 1, max: 4, step: 1 },
+  { key: 'guestsPerDay', label: '每天服務客人', unit: '位', min: 1, max: 12, step: 1 },
+  { key: 'ticket', label: '平均客單價', unit: '元', min: 300, max: 4000, step: 100 },
+  { key: 'materialRate', label: '材料成本占營收', unit: '%', min: 0, max: 40, step: 1 },
+];
+const shop: { key: keyof CalculatorInput; label: string; unit: string; step: number }[] = [
+  { key: 'rent', label: '每月店租', unit: '元', step: 1000 },
+  { key: 'utilities', label: '每月水電雜支', unit: '元', step: 500 },
+  { key: 'renovation', label: '裝潢與設備總額', unit: '元', step: 10000 },
+  { key: 'months', label: '裝潢分攤', unit: '個月', step: 1 },
+];
+const initial = compare(defaults);
+const thumb = await getImage({ src: nude, width: 88, format: 'webp', quality: 88 });
+---
+
+<shop-calculator class="cols" style={`--thumb:url("${thumb.src}")`}>
+  <div class="col-a">
+    <fieldset>
+      <legend class="font-display text-sub">你的接案狀況</legend>
+      <div class="mt-5">
+        {
+          work.map((f) => (
+            <div class="border-t border-line pt-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <label for={`calc-${f.key}`} class="text-[0.9375rem]">{f.label}</label>
+                <output for={`calc-${f.key}`} class="flex items-baseline gap-1.5 whitespace-nowrap">
+                  <span data-out={f.key} class="num text-[1.625rem]">{defaults[f.key].toLocaleString('en-US')}</span>
+                  <span class="w-4 text-sm text-soft">{f.unit}</span>
+                </output>
+              </div>
+              <input
+                id={`calc-${f.key}`}
+                type="range"
+                name={f.key}
+                min={f.min}
+                max={f.max}
+                step={f.step}
+                value={defaults[f.key]}
+                class="range w-full"
+                style={`--fill:${((defaults[f.key] - f.min) / (f.max - f.min)) * 100}%`}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </fieldset>
+    <fieldset class="mt-12">
+      <legend class="font-display text-sub">如果自己開一間小店</legend>
+      <p class="mt-1 text-sm text-soft">這些數字是假設值，可以換成你查到的行情。</p>
+      <div class="mt-5 grid grid-cols-2 gap-x-[var(--gap)] gap-y-6">
+        {
+          shop.map((f) => (
+            <div>
+              <label for={`calc-${f.key}`} class="text-sm text-soft">{f.label}</label>
+              <span class="flex items-baseline gap-2 border-b border-white/40 transition-colors focus-within:border-white">
+                <input
+                  id={`calc-${f.key}`}
+                  type="number"
+                  inputmode="numeric"
+                  name={f.key}
+                  min={f.key === 'months' ? 1 : 0}
+                  step={f.step}
+                  value={defaults[f.key]}
+                  class="h-11 w-full min-w-0 bg-transparent text-lg tabular-nums focus:outline-none"
+                />
+                <span class="whitespace-nowrap text-sm text-soft">{f.unit}</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="col-b self-start lg:sticky lg:top-28">
+    <p class="font-display text-sub">在 Beauty Hub 接案每月<span data-out="verb">{initial.difference >= 0 ? '多留下' : '少留下'}</span></p>
+    <p class="mt-6" aria-live="polite"><Price value={Math.abs(initial.difference)} class="num-lg text-[clamp(3.5rem,2rem+5.4vw,7rem)]" data-out-price="difference" /></p>
+    <p class="mt-6 text-soft">以每月營收 <span data-out="revenue">{ntd(initial.revenue)}</span> 計算</p>
+
+    <div class="mt-12 border-t border-white/55">
+      {
+        [
+          { key: 'hub', title: '在 Beauty Hub', row: initial.hub },
+          { key: 'shop', title: '自己開店', row: initial.shop },
+        ].map(({ key, title, row }) => (
+          <div class="border-b border-line py-6" data-scenario={key}>
+            <div class="flex items-baseline justify-between gap-4">
+              <h3 class="text-sub">{title}</h3>
+              <p class="flex items-baseline gap-3 text-sm text-soft">
+                留下 <Price value={row.kept} class="text-[1.75rem] text-white" data-row="kept" />
+              </p>
+            </div>
+            <div class="mt-4 flex h-2.5 gap-0.5 overflow-hidden" aria-hidden="true">
+              <span data-bar="material" class="bg-[#8d6f72]" style={`width:${row.share.material}%`} />
+              <span data-bar="venue" class="bg-[#d8b8b3]" style={`width:${row.share.venue}%`} />
+              <span data-bar="kept" class="bg-[#e2243f]" style={`width:${row.share.kept}%`} />
+            </div>
+            <dl class="mt-3 flex flex-wrap gap-x-7 text-sm text-soft">
+              <div class="flex items-center gap-2">
+                <dt class="flex items-center gap-2"><span class="size-2 bg-[#8d6f72]" />材料</dt>
+                <dd data-row="material">{ntd(row.material)}</dd>
+              </div>
+              <div class="flex items-center gap-2">
+                <dt class="flex items-center gap-2"><span class="size-2 bg-[#d8b8b3]" />場地</dt>
+                <dd data-row="venue">{ntd(row.venue)}</dd>
+              </div>
+            </dl>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-6">
+      照這樣的用量，<strong class="font-medium" data-out="plan">{planById(initial.plan).name}</strong>最划算。
+    </p>
+    <p class="mt-2 max-w-[34rem] text-sm text-soft">
+      試算沒有計入稅金、保險和你的人力成本，僅供比較。月租的固定時段範圍以簽約內容為準。
+    </p>
+  </div>
+</shop-calculator>
+
+<style>
+  .range {
+    --track: rgb(255 255 255 / 0.3);
+    display: block;
+    height: 3.25rem;
+    cursor: pointer;
+    appearance: none;
+    background: linear-gradient(to right, #fff var(--fill), var(--track) var(--fill)) center / 100% 1px no-repeat;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.375rem;
+    height: 2.45rem;
+    border: 0;
+    background: var(--thumb) center / contain no-repeat;
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.45));
+  }
+  .range::-moz-range-thumb {
+    width: 1.375rem;
+    height: 2.45rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--thumb) center / contain no-repeat;
+  }
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    display: none;
+  }
+</style>
+
+<script>
+  import { compare, defaults, type CalculatorInput, type Scenario } from '../lib/calculator';
+  import { ntd, planById } from '../data/plans';
+  import { setPrice } from '../lib/price';
+
+  class ShopCalculator extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.#update());
+      this.#update();
+    }
+
+    #update() {
+      const input = { ...defaults };
+      this.querySelectorAll<HTMLInputElement>('input[name]').forEach((el) => {
+        const min = Number(el.min);
+        const value = Number.isFinite(el.valueAsNumber) ? el.valueAsNumber : min;
+        input[el.name as keyof CalculatorInput] = Math.max(value, min);
+        if (el.type === 'range') el.style.setProperty('--fill', `${((value - min) / (Number(el.max) - min)) * 100}%`);
+      });
+      const result = compare(input);
+
+      for (const key of ['days', 'slotsPerDay', 'guestsPerDay', 'ticket', 'materialRate'] as const) {
+        this.#out(key, input[key].toLocaleString('en-US'));
+      }
+      this.#out('verb', result.difference >= 0 ? '多留下' : '少留下');
+      setPrice(this.querySelector('[data-out-price="difference"]')!, Math.abs(result.difference));
+      this.#out('revenue', ntd(result.revenue));
+      this.#out('plan', planById(result.plan).name);
+      this.#scenario('hub', result.hub);
+      this.#scenario('shop', result.shop);
+    }
+
+    #out(name: string, text: string) {
+      this.querySelector(`[data-out="${name}"]`)!.textContent = text;
+    }
+
+    #scenario(name: string, row: Scenario) {
+      const el = this.querySelector(`[data-scenario="${name}"]`)!;
+      setPrice(el.querySelector('[data-row="kept"]')!, row.kept);
+      for (const key of ['material', 'venue'] as const) {
+        el.querySelector(`[data-row="${key}"]`)!.textContent = ntd(row[key]);
+      }
+      for (const key of ['material', 'venue', 'kept'] as const) {
+        el.querySelector<HTMLElement>(`[data-bar="${key}"]`)!.style.width = `${row.share[key]}%`;
+      }
+    }
+  }
+  customElements.define('shop-calculator', ShopCalculator);
+</script>

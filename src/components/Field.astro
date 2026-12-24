@@ -1,0 +1,63 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'date' | 'textarea' | 'select';
+  required?: boolean;
+  hint?: string;
+  autocomplete?: string;
+  options?: { value: string; label: string }[];
+  class?: string;
+}
+const { name, label, type = 'text', required = false, hint, autocomplete, options = [], class: className } = Astro.props;
+const id = `f-${name}`;
+const shared = {
+  id,
+  name,
+  required,
+  'aria-describedby': [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' '),
+  'data-label': label,
+};
+const box =
+  'block w-full rounded-none border-0 border-b border-ink/40 bg-transparent px-0 text-[1.0625rem] text-ink transition-colors hover:border-ink focus:border-cherry focus:shadow-[0_1px_0_var(--color-cherry)] focus:outline-none aria-[invalid=true]:border-cherry';
+---
+
+<div class={className} data-field={name}>
+  <label for={id} class="text-sm font-medium">
+    {label}{!required && <span class="ml-1 font-normal text-soft">（選填）</span>}
+  </label>
+  {hint && <p id={`${id}-hint`} class="text-sm text-soft">{hint}</p>}
+  {
+    type === 'textarea' ? (
+      <textarea {...shared} rows="3" maxlength="1000" class:list={[box, 'py-2.5 leading-relaxed']} />
+    ) : type === 'select' ? (
+      <select {...shared} class:list={[box, 'select h-12']}>
+        <option value="">請選擇</option>
+        {options.map((o) => (
+          <option value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    ) : (
+      <input
+        {...shared}
+        type={type}
+        autocomplete={autocomplete}
+        inputmode={type === 'tel' ? 'tel' : undefined}
+        pattern={type === 'tel' ? '[0-9+\\-\\s\\(\\)#]{8,20}' : undefined}
+        maxlength={type === 'date' ? undefined : 120}
+        class:list={[box, 'h-12']}
+      />
+    )
+  }
+  <p id={`${id}-error`} data-field-error hidden class="mt-1.5 text-sm font-medium text-cherry"></p>
+</div>
+
+<style>
+  /* 拿掉瀏覽器預設的內距和箭頭，文字才會和欄名對齊 */
+  .select {
+    appearance: none;
+    padding-right: 1.5rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231c1113' stroke-width='1.2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
+      right 0.15rem center / 0.7rem no-repeat;
+  }
+</style>

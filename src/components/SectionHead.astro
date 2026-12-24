@@ -1,0 +1,16 @@
+---
+/** 區塊開頭：標題在左，說明對齊右欄 */
+import Lines from './Lines.astro';
+
+interface Props {
+  title: string[];
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+
+<div class="cols section-head">
+  <h2 class="text-title lg:col-span-6"><Lines text={title} /></h2>
+  {lead && <p class="col-b max-w-[34rem] whitespace-pre-line text-lead text-soft">{lead}</p>}
+  <slot />
+</div>

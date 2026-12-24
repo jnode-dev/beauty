@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { url } from '../lib/url';
+import { isDemo } from '../lib/api';
+---
+
+<Base title="隱私權政策" description="Beauty Hub 網站如何蒐集、使用與保護你的個人資料。">
+  <div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
+    <PageHead current="隱私權政策" title={['隱私權政策']} />
+    <div class="cols mt-14 lg:mt-20"><div class="col-b prose-legal">
+      {isDemo && <p class="mb-10 bg-blush px-6 py-5">網站目前是示範模式，表單不會傳送或儲存任何資料。以下內容自正式開放表單後適用。</p>}
+      <h2>我們蒐集哪些資料</h2>
+      <p>只有在你填寫表單時才會蒐集，包含姓名、手機、Email，以及你填寫的預約、課程或詢問內容。</p>
+
+      <h2>用在哪裡</h2>
+      <ul>
+        <li>處理空間預約與課程登記，並聯絡你確認。</li>
+        <li>通知開幕禮與會員禮的領取方式。</li>
+        <li>回覆你的詢問或洽談場地合作。</li>
+      </ul>
+      <p>我們不會把資料用在上述以外的目的，也不會出售或提供給無關的第三方。</p>
+
+      <h2>保存與保護</h2>
+      <p>資料在達成上述目的所需的期間內，於台灣境內使用，之後刪除。傳送過程使用加密連線，只有處理業務的人員可以查看。</p>
+
+      <h2>你的權利</h2>
+      <p>依個人資料保護法第 3 條，你可以要求查詢、閱覽、取得複製本、補充或更正、停止蒐集處理利用，或刪除你的資料。請透過<a href={url('/contact')} class="link">聯絡表單</a>提出。</p>
+      <p>你可以選擇不提供資料，但我們就無法處理預約、登記或回覆。</p>
+
+      <h2>Cookie 與追蹤</h2>
+      <p>本網站不使用廣告或分析用的 Cookie。</p>
+    </div></div>
+  </div>
+</Base>

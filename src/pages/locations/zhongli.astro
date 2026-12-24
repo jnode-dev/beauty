@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SplitHero from '../../components/SplitHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Lines from '../../components/Lines.astro';
+import FloorPlan from '../../components/FloorPlan.astro';
+import nailRoom from '../../assets/photos/nail-room.jpg';
+import classroom from '../../assets/photos/class.jpg';
+import { flagship, zones } from '../../data/locations';
+import { slotTimes } from '../../data/plans';
+import { url } from '../../lib/url';
+
+const swatch: Record<string, string> = { rooms: '#ecd8d4', nail: '#dcb1af', reception: '#ffffff', commons: '#e4dcda' };
+const facts = [
+  { k: '狀態', v: flagship.statusLabel },
+  { k: '位置', v: '桃園市中壢區，詳細地址開幕前公布' },
+  { k: '坪數', v: '約 45 坪' },
+  { k: '可租位置', v: '4 間獨立包廂、2 個美甲座位' },
+  { k: '時段', v: `${slotTimes[0].start} 到 ${slotTimes.at(-1)!.end}，每段 3 小時（暫定）` },
+];
+---
+
+<Base title="中壢首站" description="Beauty Hub 中壢首站約 45 坪，包含 4 間獨立包廂、2 個美甲座位、接待區與進修交流區，開幕籌備中。">
+  <SplitHero
+    current="中壢首站"
+    crumbs={[{ href: '/locations', label: '據點空間' }]}
+    title={['中壢首站']}
+    lead={'想安靜做睫毛，有獨立包廂。\n想邊做邊和客人聊天，有美甲座。'}
+    image={nailRoom}
+    alt="美甲座位，牆上陳列各色甲油"
+    position="24% 50%"
+    caption="空間示意圖"
+    tone="blush"
+  >
+    <a href={url('/booking')} class="btn btn-primary mt-9">預約空間</a>
+  </SplitHero>
+
+  <section class="section">
+    <div class="wrap cols">
+      <h2 class="col-a text-title">首站資訊</h2>
+      <dl class="rows col-b">
+        {
+          facts.map((f) => (
+            <div class="grid grid-cols-[6rem_1fr] gap-x-4 py-4.5">
+              <dt class="text-soft">{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section bg-mist">
+    <div class="wrap">
+      <SectionHead title={['空間配置']} lead="進門先到接待區，左右分別是交流區和美甲區，後面是 4 間包廂。" />
+      <div class="cols">
+        <div class="lg:col-span-6 lg:pr-8"><FloorPlan /></div>
+        <ul class="rows col-b self-start">
+          {
+            zones.map((z) => (
+              <li class="grid grid-cols-[1.75rem_1fr] py-5">
+                <span class="mt-2 size-3.5 border border-wine/70" style={`background:${swatch[z.id]}`} />
+                <div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+                    <h3 class="text-sub">{z.name}</h3>
+                    <span class="text-sm text-soft">{z.size}</span>
+                  </div>
+                  <p class="mt-1 text-soft">{z.detail}</p>
+                  <p class="mt-1 text-sm">{z.rent}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-dark overflow-hidden bg-wine">
+    <div class="wrap cols gap-y-0!">
+      <div class="col-a flex flex-col justify-center py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
+        <h2 class="text-title"><Lines text={['平常是休息區', '上課就變教室']} /></h2>
+        <p class="mt-6 max-w-[24rem] text-lead text-soft">租客會員可以在這裡免費上進修課，也歡迎講師來開課。</p>
+        <a href={url('/courses')} class="link mt-9 self-start">看課程</a>
+      </div>
+      <div class="col-b bleed-r drift max-lg:order-first max-lg:aspect-[4/3] lg:min-h-[38rem]">
+        <Image src={classroom} alt="公共區作為教室使用的情境" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 72vw, 100vw" quality={88} />
+      </div>
+    </div>
+  </section>
+</Base>
