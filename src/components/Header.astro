@@ -27,7 +27,7 @@ const sides = [mainNav.slice(0, 3), mainNav.slice(3)];
       : 'sticky bg-paper text-ink',
   ]}
 >
-  <div class="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-6">
+  <div class="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-3 whitespace-nowrap sm:gap-6">
     {
       sides.map((items, i) => (
         <nav aria-label={i === 0 ? '主選單' : '主選單（續）'} class:list={['hidden xl:block', i === 1 && 'xl:order-3']}>
@@ -56,7 +56,7 @@ const sides = [mainNav.slice(0, 3), mainNav.slice(3)];
     }
     <button
       type="button"
-      class="-ml-1 flex h-11 items-center gap-3 justify-self-start px-1 text-[0.95rem] xl:hidden"
+      class="-ml-1 flex h-11 items-center gap-2 justify-self-start min-[23.5rem]:gap-3 px-1 text-[0.95rem] xl:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       data-menu-toggle

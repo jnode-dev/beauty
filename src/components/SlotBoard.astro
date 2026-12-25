@@ -155,9 +155,106 @@ const vars = [`--nail-open:url("${openNail}")`, `--key-open:url("${openKey}")`, 
     {isDemo && <p class="mt-5 text-sm text-soft lg:mt-0">這是示意時段，實際空檔以正式開放預約後為準。</p>}
     <noscript><p class="mt-3">線上選時段需要啟用 JavaScript，也可以改用<a class="link" href={url('/contact')}>聯絡表單</a>。</p></noscript>
   </div>
+
+  {/* 手機：已經選好時段，就把時段表收成這張小卡，下面直接填資料 */}
+  {
+    variant === 'form' && (
+      <div data-ticket class="ticket">
+        <div class="flex items-center gap-[1.1rem]">
+          <span class="ticket-nail" aria-hidden="true" />
+          <div class="min-w-0 flex-1">
+            <p data-day-text class="font-medium">&nbsp;</p>
+            <p class="flex flex-wrap items-baseline gap-x-4 text-soft">
+              <span data-time-text class="num text-[1.0625rem]" />
+              <span data-space-text>&nbsp;</span>
+            </p>
+            <p class="mt-2"><span data-price-text class="price num-lg text-[2rem]"><b>&nbsp;</b></span></p>
+          </div>
+          <button type="button" data-edit aria-label="更改時段" class="-my-2 -mr-2 cursor-pointer self-start p-2"><span class="link">更改</span></button>
+        </div>
+        {isDemo && <p class="mt-4 text-sm text-soft">這是示意時段，實際空檔以正式開放預約後為準。</p>}
+      </div>
+    )
+  }
+  {/* 網址已帶時段就在第一次繪製前收好，等 slot-board.ts 載入才收會閃一下 */}
+  {
+    variant === 'form' && (
+      <script is:inline>
+        {
+          const params = new URLSearchParams(location.search);
+          if (params.get('space') && params.get('slots')) document.currentScript.closest('slot-board').toggleAttribute('data-collapsed', true);
+        }
+      </script>
+    )
+  }
+
+  {/* 手機：選好時段後固定在底部，不用往下找下一步 */}
+  <div data-bar class="bar" inert>
+    <div class="min-w-0 flex-1 leading-snug">
+      <p class="flex flex-wrap items-baseline gap-x-3 text-[0.9375rem] font-medium">
+        <span data-day-text />
+        <span data-time-text class="num" />
+      </p>
+      <p class="mt-1 flex flex-wrap items-baseline gap-x-3 text-sm text-soft">
+        <span data-space-text />
+        <span data-price-text class="price text-lg text-ink" />
+      </p>
+    </div>
+    {
+      variant === 'hero' ? (
+        <a data-bar-go href={url('/booking')} class="btn btn-primary shrink-0 px-7">預約</a>
+      ) : (
+        <button type="button" data-bar-go class="btn btn-primary shrink-0 px-6">填資料</button>
+      )
+    }
+  </div>
 </slot-board>
 
 <style>
+  .bar,
+  .ticket {
+    display: none;
+  }
+  @media (max-width: 63.99rem) {
+    .bar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem var(--gutter) calc(0.8rem + env(safe-area-inset-bottom));
+      background: var(--color-paper);
+      box-shadow:
+        0 -1px 0 rgb(67 10 21 / 0.2),
+        0 -14px 30px rgb(67 10 21 / 0.1);
+      transform: translateY(110%);
+      visibility: hidden;
+      transition:
+        transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1),
+        visibility 0s 0.45s;
+    }
+    slot-board[data-bar-shown] .bar {
+      transform: none;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    slot-board[data-collapsed] > :not(.ticket) {
+      display: none;
+    }
+    slot-board[data-collapsed] > .ticket {
+      display: block;
+      border-top: 2px solid var(--color-cherry);
+      padding-top: 1.25rem;
+    }
+  }
+  .ticket-nail {
+    flex: none;
+    width: 3.6rem;
+    aspect-ratio: 100 / 172;
+    background: var(--nail-rouge) center / 100% auto no-repeat;
+    filter: drop-shadow(0 8px 10px rgb(67 10 21 / 0.35));
+  }
   .board {
     border-collapse: collapse;
   }

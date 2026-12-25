@@ -2,7 +2,11 @@ import { ApiError, submit, type EndpointName, type Endpoints } from '../lib/api'
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
-/** 頁面可以監聽 form 的 "collect" 事件，補上額外欄位或錯誤（例如預約頁的時段）。 */
+/**
+ * 頁面可以監聽 form 的兩個事件：
+ * "collect"：補上額外欄位或錯誤（例如預約頁的時段）。
+ * "reject"：有欄位沒過，detail 是各欄錯誤；在捲到第一個錯誤之前觸發，可先展開收起來的區塊。
+ */
 export interface CollectDetail {
   payload: Record<string, unknown>;
   errors: Record<string, string>;
@@ -67,12 +71,14 @@ function collect(form: HTMLFormElement): CollectDetail {
 }
 
 function focusFirstError(form: HTMLFormElement, errors: Record<string, string>) {
+  form.dispatchEvent(new CustomEvent<Record<string, string>>('reject', { detail: errors }));
   const fields = [...form.querySelectorAll<HTMLElement>('[data-field]')];
   const first = fields.find((f) => errors[f.dataset.field!]);
   if (!first) return;
   const control = first.querySelector<HTMLElement>('input:enabled, select:enabled, textarea:enabled, button:enabled');
   control?.focus({ preventScroll: true });
-  first.scrollIntoView({ block: 'center' });
+  // 比畫面高的欄位（例如時段表）對齊上緣，才看得到寫在最上面的錯誤
+  first.scrollIntoView({ block: first.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
 }
 
 document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {

@@ -36,6 +36,8 @@ class SlotBoard extends HTMLElement {
   #loading: Promise<void> = Promise.resolve();
   /** 各日期最近一次的請求，找最近空檔時沿用，不必再問一次 */
   #known = new Map<string, Promise<Availability>>();
+  #inView = false;
+  #ctaInView = false;
 
   connectedCallback() {
     const params = new URLSearchParams(location.search);
@@ -63,6 +65,23 @@ class SlotBoard extends HTMLElement {
     );
     seen.observe(this.querySelector('table')!);
 
+    // 底部的條只在看得到時段表、又還沒捲到原本的按鈕時出現
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === this) this.#inView = e.isIntersecting;
+        else this.#ctaInView = e.isIntersecting;
+      }
+      this.#updateBar();
+    });
+    watch.observe(this);
+    const inlineCta = this.querySelector('[data-cta]');
+    if (inlineCta) watch.observe(inlineCta);
+    this.querySelector('[data-edit]')?.addEventListener('click', () => {
+      this.collapsed = false;
+      this.scrollIntoView({ block: 'start' });
+      this.querySelector<HTMLElement>('.slot[aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
+
     const dateInput = this.querySelector<HTMLInputElement>('[data-date-input]');
     if (dateInput) {
       dateInput.min = this.#dates[0];
@@ -82,21 +101,66 @@ class SlotBoard extends HTMLElement {
     const requested = params.get('date');
     const start = isForm && requested && requested >= this.#dates[0] ? requested : this.#dates[0];
     this.#loading = this.#load(start);
+
+    // 已經在首頁選好了，就直接填資料。小卡先寫上網址帶來的內容，不等時段載入
+    const space = params.get('space') ?? '';
+    const wanted = this.#slotsOf(space).map((b) => b.dataset.start!).filter((s) => params.get('slots')?.split(',').includes(s));
+    if (isForm && wanted.length > 0) {
+      this.#describe(this.#selectionOf(space, wanted));
+      this.collapsed = true;
+    }
     this.#loading.then(() => {
-      if (isForm) this.#restore(params.get('space'), params.get('slots'));
+      if (!isForm) return;
+      this.#restore(space, params.get('slots'));
+      // 載入後發現那格已經沒了，就展開讓人重選
+      if (!this.selection) this.collapsed = false;
     });
+  }
+
+  /** 手機上把時段表收成一張小卡；寬螢幕樣式不受影響 */
+  get collapsed() {
+    return this.hasAttribute('data-collapsed');
+  }
+  set collapsed(on: boolean) {
+    this.toggleAttribute('data-collapsed', on);
+    this.#updateBar();
+  }
+
+  #updateBar() {
+    const shown = this.#slots.size > 0 && this.#inView && !this.#ctaInView && !this.collapsed;
+    this.toggleAttribute('data-bar-shown', shown);
+    this.querySelector<HTMLElement>('[data-bar]')!.inert = !shown;
+  }
+
+  /** 連著的時段寫成一段時間，不連著就逐一列出 */
+  #timeText(spaceId: string, slots: string[]) {
+    const picked = this.#slotsOf(spaceId).filter((b) => slots.includes(b.dataset.start!));
+    const joined = picked.every((b, i) => i === 0 || picked[i - 1].dataset.end === b.dataset.start);
+    return joined ? `${picked[0].dataset.start}–${picked.at(-1)!.dataset.end}` : slots.join('、');
   }
 
   get selection(): SlotSelection | null {
     if (this.#slots.size === 0) return null;
-    const slots = [...this.#slots].sort();
+    return this.#selectionOf(this.#spaceId, [...this.#slots].sort());
+  }
+
+  #selectionOf(spaceId: string, slots: string[]): SlotSelection {
     return {
       date: this.#date,
-      spaceId: this.#spaceId,
-      spaceName: this.#slotsOf(this.#spaceId)[0].dataset.spaceName!,
+      spaceId,
+      spaceName: this.#slotsOf(spaceId)[0].dataset.spaceName!,
       slots,
       price: quoteSlots(slots.length).price,
     };
+  }
+
+  /** 把選好的時段寫到小卡和底部的條 */
+  #describe({ date, spaceId, spaceName, slots, price }: SlotSelection) {
+    const fill = (key: string, text: string) => this.#all(`[data-${key}-text]`).forEach((el) => (el.textContent = text));
+    fill('day', describeDay(date).full);
+    fill('time', this.#timeText(spaceId, slots));
+    fill('space', spaceName);
+    this.#all('[data-price-text]').forEach((el) => setPrice(el, price));
   }
 
   /** 這週最近的一個空時段；那天全滿就往後一天找，同時間以美甲座優先 */
@@ -234,6 +298,8 @@ class SlotBoard extends HTMLElement {
         (saved > 0 ? `。改用${planById(plan).name}計價，省 ${ntd(saved)}` : '');
       summary.replaceChildren(price, detail);
     }
+    if (selection) this.#describe(selection);
+    this.#updateBar();
     if (cta) {
       cta.hidden = !selection;
       if (selection) {
@@ -243,6 +309,7 @@ class SlotBoard extends HTMLElement {
           slots: selection.slots.join(','),
         });
         cta.href = `${this.dataset.bookingUrl}?${query}`;
+        this.querySelector<HTMLAnchorElement>('a[data-bar-go]')!.href = cta.href;
       }
     }
     this.dispatchEvent(new CustomEvent('slotchange', { bubbles: true, detail: selection }));

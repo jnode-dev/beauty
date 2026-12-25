@@ -16,9 +16,9 @@ const modes = [
 
 <Base title="預約空間" description="線上看中壢首站的空檔，挑 3 小時或一整天，也可以登記月租。">
   <div class="bg-blush"><div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
-    <PageHead current="預約空間" title={['預約空間']} lead="中壢首站正在籌備開幕，送出預約後，會有專人聯絡你確認時段。" />
+    <div class="booking-head"><PageHead current="預約空間" title={['預約空間']} lead="中壢首站正在籌備開幕，送出預約後，會有專人聯絡你確認時段。" /></div>
 
-    <div class="mt-14 lg:mt-16" data-booking>
+    <div class="mt-6 lg:mt-16" data-booking>
       <ApiForm
         endpoint="bookings"
         submitLabel="送出預約"
@@ -29,7 +29,7 @@ const modes = [
       >
         <input type="hidden" name="location" value={flagship.slug} />
 
-        <fieldset>
+        <fieldset data-modes>
           <legend class="sr-only">想怎麼租</legend>
           <div class="grid grid-cols-2 gap-x-[var(--gap)]">
             {
@@ -46,10 +46,10 @@ const modes = [
           </div>
         </fieldset>
 
-        <div data-panel="slots" data-field="slots" class="mt-12">
+        <div data-panel="slots" data-field="slots" class="mt-12 has-data-collapsed:max-lg:mt-0">
           <h2 class="sr-only">選日期和時段</h2>
+          <p data-field-error hidden role="alert" class="mb-5 font-medium text-cherry-deep"></p>
           <SlotBoard variant="form" />
-          <p data-field-error hidden role="alert" class="mt-2 font-medium text-cherry"></p>
         </div>
 
         <fieldset data-panel="month" hidden disabled class="mt-12">
@@ -62,7 +62,7 @@ const modes = [
         </fieldset>
 
         <Fragment slot="fields">
-          <h2 class="text-heading">聯絡資料</h2>
+          <h2 class="scroll-mt-28 text-heading outline-none" data-details tabindex="-1">聯絡資料</h2>
           <Field name="name" label="姓名" required autocomplete="name" />
           <Field name="phone" label="手機" type="tel" required autocomplete="tel" />
           <Field name="email" label="Email" type="email" required autocomplete="email" />
@@ -84,6 +84,22 @@ const modes = [
     </div>
   </div></div>
 </Base>
+
+<style>
+  @media (max-width: 63.99rem) {
+    .booking-head > :global(.cols) {
+      row-gap: 1rem;
+    }
+    /* 時段收成小卡時，租法選擇一起收起來，按「更改」再展開 */
+    [data-booking]:has(:global(slot-board[data-collapsed])) [data-modes] {
+      display: none;
+    }
+    /* 扣掉瀏覽器工具列，iPhone 第一個螢幕也要看得到姓名欄 */
+    [data-booking]:has(:global(slot-board[data-collapsed])) :global(form.cols) {
+      row-gap: 1.75rem;
+    }
+  }
+</style>
 
 <script>
   import type { SlotBoard } from '../scripts/slot-board';
@@ -112,6 +128,17 @@ const modes = [
   radios.forEach((r) => r.addEventListener('change', () => setMode(r.value)));
   board.addEventListener('slotchange', (e) => {
     if ((e as CustomEvent).detail) slotsError.hidden = true;
+  });
+
+  board.querySelector('[data-bar-go]')!.addEventListener('click', () => {
+    board.collapsed = true;
+    root.scrollIntoView({ block: 'start' });
+    root.querySelector<HTMLElement>('[data-details]')!.focus({ preventScroll: true });
+  });
+
+  // 時段有問題（例如剛被訂走）就展開時段表，讓人重選
+  form.addEventListener('reject', (e) => {
+    if ((e as CustomEvent<Record<string, string>>).detail.slots) board.collapsed = false;
   });
 
   form.addEventListener('collect', (e) => {
