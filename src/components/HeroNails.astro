@@ -24,12 +24,15 @@ import heroPortrait from '../assets/renders/hero-portrait.jpg';
     landscape={hero}
     portrait={heroPortrait}
     eager
-    alt="整齊排列的亮面甲片，深紅、裸粉與珍珠色交錯，其中一格只有空白的輪廓"
+    alt="整齊排列的亮面指甲，深紅、裸粉與珍珠色交錯，其中一格只有空白的輪廓"
     position="100% 50%"
     class="absolute inset-0 h-full w-full object-cover [@media(max-aspect-ratio:3/2)]:object-[74%_50%]!"
   />
   <canvas aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
-  <a href="#board" data-slot class="slot-link"><span>留給你</span><span class="sr-only">，挑一個空的時段</span></a>
+  <a href="#board" data-slot class="slot-link">
+    <span class="when"><span data-day-label class="text-[0.95em]"></span> <span data-time-label class="num time"></span></span>
+    <span data-slot-hint class="sr-only">挑一個空的時段</span>
+  </a>
 </hero-nails>
 
 <style>
@@ -60,10 +63,22 @@ import heroPortrait from '../assets/renders/hero-portrait.jpg';
     border-radius: 50% 50% 34% 34% / 62% 62% 26% 26%;
     color: #fff;
     font-size: clamp(0.75rem, 0.6rem + 0.45vw, 1rem);
-    letter-spacing: 0.08em;
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.9s;
+  }
+  /* 指甲是斜的，字轉回水平才好讀 */
+  .when {
+    display: grid;
+    justify-items: center;
+    rotate: calc(-1 * var(--tilt, 0rad));
+    line-height: 1.5;
+    text-shadow: 0 0 0.6em rgb(74 14 24 / 0.55);
+  }
+  .time {
+    --opsz: 18;
+    font-size: 2.35em;
+    line-height: 1.12;
   }
   hero-nails[data-ready][data-live] .slot-link {
     visibility: visible;

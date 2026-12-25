@@ -119,7 +119,7 @@ const modes = [
     if (payload.mode !== 'slots') return;
     const { selection } = board;
     if (!selection) {
-      errors.slots = '請先點一片空白的甲片，選好時段。';
+      errors.slots = '請先選一個空的時段。';
       return;
     }
     payload.date = selection.date;

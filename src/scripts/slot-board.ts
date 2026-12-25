@@ -15,6 +15,16 @@ export interface SlotSelection {
   price: number;
 }
 
+/** 單一個空時段，給首頁主視覺顯示與預選 */
+export interface NearestSlot {
+  date: string;
+  /** 從明天起算的第幾天，0 是明天 */
+  daysAhead: number;
+  spaceId: string;
+  spaceName: string;
+  start: string;
+}
+
 const isOpen = (button: HTMLButtonElement) => button.dataset.state === 'open';
 
 class SlotBoard extends HTMLElement {
@@ -23,6 +33,9 @@ class SlotBoard extends HTMLElement {
   #spaceId = '';
   #slots = new Set<string>();
   #request = 0;
+  #loading: Promise<void> = Promise.resolve();
+  /** 各日期最近一次的請求，找最近空檔時沿用，不必再問一次 */
+  #known = new Map<string, Promise<Availability>>();
 
   connectedCallback() {
     const params = new URLSearchParams(location.search);
@@ -68,7 +81,8 @@ class SlotBoard extends HTMLElement {
 
     const requested = params.get('date');
     const start = isForm && requested && requested >= this.#dates[0] ? requested : this.#dates[0];
-    this.#load(start).then(() => {
+    this.#loading = this.#load(start);
+    this.#loading.then(() => {
       if (isForm) this.#restore(params.get('space'), params.get('slots'));
     });
   }
@@ -83,6 +97,34 @@ class SlotBoard extends HTMLElement {
       slots,
       price: quoteSlots(slots.length).price,
     };
+  }
+
+  /** 這週最近的一個空時段；那天全滿就往後一天找，同時間以美甲座優先 */
+  async nearest(): Promise<NearestSlot | null> {
+    for (const [daysAhead, date] of this.#dates.entries()) {
+      const { spaces } = await (this.#known.get(date) ?? this.#fetch(date));
+      const open = spaces.flatMap(({ id, slots }) =>
+        slots.filter((s) => s.status === 'open').map((s) => ({ spaceId: id, start: s.start })),
+      );
+      const rank = (s: { spaceId: string; start: string }) => `${s.start} ${s.spaceId.startsWith('nail') ? 0 : 1} ${s.spaceId}`;
+      const first = open.sort((a, b) => (rank(a) < rank(b) ? -1 : 1))[0];
+      if (first) return { date, daysAhead, ...first, spaceName: this.#slotsOf(first.spaceId)[0]?.dataset.spaceName ?? '' };
+    }
+    return null;
+  }
+
+  /** 切到那一天並選好那一格 */
+  async pick({ date, spaceId, start }: NearestSlot) {
+    if (date !== this.#date) this.#loading = this.#load(date);
+    await this.#loading;
+    this.#clear();
+    this.#restore(spaceId, start);
+  }
+
+  #fetch(date: string) {
+    const request = getAvailability(this.dataset.location!, date);
+    this.#known.set(date, request);
+    return request;
   }
 
   async #load(date: string) {
@@ -100,7 +142,7 @@ class SlotBoard extends HTMLElement {
     const error = this.querySelector<HTMLElement>('[data-error]')!;
     error.hidden = true;
     try {
-      const data = await getAvailability(this.dataset.location!, date);
+      const data = await this.#fetch(date);
       if (id === this.#request) this.#render(data);
     } catch (e) {
       if (id !== this.#request) return;
@@ -179,7 +221,7 @@ class SlotBoard extends HTMLElement {
     const selection = this.selection;
 
     if (!selection) {
-      summary.textContent = '點一片空白的甲片，價格馬上算好。';
+      summary.textContent = '點一個空的時段，馬上看到價格。';
     } else {
       const { plan, saved } = quoteSlots(selection.slots.length);
       const price = document.createElement('span');

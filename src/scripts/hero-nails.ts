@@ -1,3 +1,5 @@
+import type { NearestSlot, SlotBoard } from './slot-board';
+
 /**
  * 首頁主視覺的甲片，用原生 WebGL2 即時渲染。
  * 相機、位置與配色和 src/assets/renders/hero*.jpg 是同一個場景，所以能直接疊在靜態圖上；
@@ -200,7 +202,7 @@ const LINE = [
     vec2 p=aPos.xy+aSide.xy*aSide.z*.028;gl_Position=project(vec3(uNail.xy+mat2(c,s,-s,c)*p,-.62));}`,
   `#version 300 es
   precision highp float; in float vAlong; in float vSide; uniform vec4 uNail; out vec4 o;
-  void main(){float a=smoothstep(1.,.35,abs(vSide))*uNail.z*step(vAlong,uNail.w);o=vec4(vec3(.96,.86,.84)*a,a);}`,
+  void main(){float a=smoothstep(1.,.35,abs(vSide))*uNail.z*step(vAlong,uNail.w+.001);o=vec4(vec3(.96,.86,.84)*a,a);}`,
 ] as const;
 
 const NAIL = [
@@ -331,6 +333,21 @@ class HeroNails extends HTMLElement {
       this.#giveUp();
     });
     this.#listen();
+    this.#offerSlot().catch(() => {}); // 查不到空檔時就只留輪廓
+  }
+
+  /** 空的那一片寫上最近的空時段，點下去在時段表選好同一格 */
+  async #offerSlot() {
+    await customElements.whenDefined('slot-board');
+    const board = document.querySelector<SlotBoard>('slot-board');
+    const slot: NearestSlot | null = (await board?.nearest()) ?? null;
+    if (!board || !slot) return;
+    const [, month, day] = slot.date.split('-').map(Number);
+    this.querySelector('[data-day-label]')!.textContent = ['明天', '後天'][slot.daysAhead] ?? `${month}/${day}`;
+    this.querySelector('[data-time-label]')!.textContent = slot.start;
+    this.querySelector('[data-slot-hint]')!.textContent = `，${slot.spaceName}，選這個時段`;
+    this.dataset.offer = '';
+    this.#slotLink.addEventListener('click', () => board.pick(slot));
   }
 
   #giveUp() {
@@ -424,6 +441,7 @@ class HeroNails extends HTMLElement {
       height: `${Math.hypot(x1 - x0, y1 - y0)}px`,
       rotate: `${Math.atan2(b1 - b0, a1 - a0)}rad`,
     });
+    this.#slotLink.style.setProperty('--tilt', this.#slotLink.style.rotate);
     this.#play();
   }
 
