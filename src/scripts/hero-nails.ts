@@ -43,6 +43,10 @@ const W = 0.92;
 const L = 1.75;
 const PAINT_MS = 950;
 const STAGGER_MS = 60;
+/** 外框畫完要多久 */
+const OUTLINE_MS = 800;
+/** 進場後多久寫上空時段：外框畫完再過 1 秒，不等其他甲片上完色 */
+const LABEL_MS = OUTLINE_MS + 1000;
 
 const SCENES = {
   landscape: { width: 2560, height: 1440, fov: 26, eye: [-3.4, -7, 23], at: [1.6, 0.1, 0], up: [0.32, 1, 0], slot: [0, 3] },
@@ -581,6 +585,7 @@ class HeroNails extends HTMLElement {
       nail.paint = nail.target > nail.paint ? Math.min(nail.target, nail.paint + step) : Math.max(nail.target, nail.paint - step * 1.5);
       if (nail.paint === 1) nail.from = null;
     }
+    if (!('labelled' in this.dataset) && (!this.#intro || t >= LABEL_MS)) this.dataset.labelled = '';
     const finished = this.#nails.every((nail) => nail.paint > 0.6 || nail.from);
     if (finished && !('ready' in this.dataset)) {
       this.dataset.ready = '';
@@ -625,7 +630,7 @@ class HeroNails extends HTMLElement {
       const isSlot = nail === this.#slot;
       const alpha = isSlot ? 1 : nail.from ? 0 : 0.62 * (1 - clamp(nail.paint * 1.6));
       if (alpha <= 0) continue;
-      const drawn = this.#intro ? ease(clamp((this.#clock - (isSlot ? 0 : nail.delay * 0.35)) / 800)) : 1;
+      const drawn = this.#intro ? ease(clamp((this.#clock - (isSlot ? 0 : nail.delay * 0.35)) / OUTLINE_MS)) : 1;
       gl.uniform4f(line('uNail'), nail.x, nail.y, alpha, drawn);
       gl.uniform1f(line('uRoll'), nail.rot[2]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, this.#count.line);
