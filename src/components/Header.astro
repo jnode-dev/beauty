@@ -21,7 +21,7 @@ const sides = [mainNav.slice(0, 3), mainNav.slice(3)];
   data-header
   data-overlay={overlay ? '' : undefined}
   class:list={[
-    'group/header inset-x-0 top-0 z-40 transition-colors duration-300',
+    'group/header inset-x-0 top-0 z-40 in-[.loaded]:transition-colors in-[.loaded]:duration-300',
     overlay
       ? 'fixed text-white data-solid:bg-paper data-solid:text-ink'
       : 'sticky bg-paper text-ink',
@@ -45,7 +45,7 @@ const sides = [mainNav.slice(0, 3), mainNav.slice(3)];
             ))}
             {i === 1 && (
               <li>
-                <a href={url('/booking')} class="block border border-current px-5 py-2 transition-colors hover:border-cherry hover:bg-cherry hover:text-white">
+                <a href={url('/booking')} class="block border border-current px-5 py-2 in-[.loaded]:transition-colors hover:border-cherry hover:bg-cherry hover:text-white">
                   預約空間
                 </a>
               </li>

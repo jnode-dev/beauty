@@ -46,6 +46,8 @@ npm run build    # 輸出到 dist/
 
 建置時會把中文字體裁到只剩網站用到的字（`integrations/subset-fonts.mjs`）。新增文字後重新建置即可，不需要另外處理。
 
+字體定義在 `src/styles/fonts.css`，`src/layouts/Base.astro` 會預先下載同一批檔案，換字體時兩邊要一起改。頁面會等字體備齊才顯示，避免文字先用系統字體再跳換；網速很慢時最多等 1.8 秒。
+
 ## 排版規則
 
 - 版面是 12 欄格線，左欄用 `.col-a`，右欄用 `.col-b`（一律從第 7 欄開始）。區塊開頭用 `SectionHead`。

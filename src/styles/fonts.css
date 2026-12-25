@@ -1,0 +1,35 @@
+/*
+ * 全站字體，每一種都是單一檔案。Base.astro 會預先下載這五個檔，兩邊要一起改。
+ * 思源黑體用完整的 ttf 當來源（fontsource 的合併檔缺中文標點），建置時會裁切成 woff2。
+ * 換字體時的抖動由 Base.astro 的腳本避免：備齊才顯示頁面。swap 只在網速很慢時派上用場，先讓文字可讀。
+ */
+@font-face {
+  font-family: 'LINE Seed TW';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/line-seed-tw/files/line-seed-tw-chinese-traditional-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans TC';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@expo-google-fonts/noto-sans-tc/400Regular/NotoSansTC_400Regular.ttf');
+}
+@font-face {
+  font-family: 'Noto Sans TC';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@expo-google-fonts/noto-sans-tc/500Medium/NotoSansTC_500Medium.ttf');
+}
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Bodoni Moda Variable';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2') format('woff2');
+}

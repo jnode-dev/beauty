@@ -1,20 +1,19 @@
 // @ts-check
-import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import subsetFont from 'subset-font';
 
-/** 各字體實際用到的字重範圍，縮小可變字體的檔案。null 表示保留原本的軸 */
-const WEIGHTS = {
-  'line-seed-tw': null,
-  'bodoni-moda': null,
-  'hanken-grotesk': { min: 400, max: 700, default: 400 },
-  'noto-sans-tc': { min: 400, max: 700, default: 400 },
-};
+/** 標題字體只留標題用到的字，其他字體留全站用到的字 */
+const TITLE_FONT = 'line-seed-tw';
+/** 瀏覽器即時產生的字（日期格式），不會出現在建置結果裡 */
+const RUNTIME = '年月日週一二三四五六';
+const FONTS = [TITLE_FONT, 'NotoSansTC', 'hanken-grotesk', 'bodoni-moda'];
 
 /**
- * 建置完成後，把中文字體裁到只剩網站出現過的字。
- * 裁切後整頁（含圖片）約 0.7–1 MB，而且換頁後可沿用快取。
+ * 建置完成後，把字體裁到只剩網站出現過的字並轉成 woff2（約 18 MB → 0.4 MB），並依內容重新命名。
+ * 改文案後字體檔名會跟著變，訪客就不會沿用缺字的舊快取。
  * 後端回傳或使用者輸入的字如果不在裡面，會改用系統字體顯示。
  */
 export default function subsetFonts() {
@@ -25,83 +24,75 @@ export default function subsetFonts() {
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
         const files = (await readdir(root, { recursive: true })).map((f) => join(root, f));
+        const ascii = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => 0x20 + i));
 
-        const used = new Set([...Array(0x7e - 0x20 + 1)].map((_, i) => String.fromCharCode(0x20 + i)));
+        const all = new Set(ascii + RUNTIME);
+        const titles = new Set(ascii + RUNTIME);
         for (const file of files.filter((f) => /\.(html|js)$/.test(f))) {
-          for (const char of await readFile(file, 'utf8')) used.add(char);
+          const source = await readFile(file, 'utf8');
+          add(all, source);
+          add(titles, file.endsWith('.js') ? source : titleText(source));
         }
-        const text = [...used].join('');
 
         let before = 0;
         let after = 0;
-        let removed = 0;
-        const dropped = new Set();
+        /** @type {[string, string][]} */
+        const renamed = [];
         await Promise.all(
           files
-            .filter((f) => f.endsWith('.woff2'))
+            .filter((f) => /\.(woff2|ttf)$/.test(f))
             .map(async (file) => {
-              const family = Object.keys(WEIGHTS).find((name) => file.includes(name));
-              if (!family) return;
-              const { size } = await stat(file);
-              before += size;
-              const ranges = await unicodeRange(files, file);
-              if (ranges && ![...used].some((c) => inRanges(c.codePointAt(0) ?? 0, ranges))) {
-                dropped.add(file.split(/[\\/]/).pop());
-                removed += 1;
-                return rm(file);
-              }
-              const wght = WEIGHTS[/** @type {keyof typeof WEIGHTS} */ (family)];
-              const output = await subsetFont(await readFile(file), text, {
-                targetFormat: 'woff2',
-                ...(wght && { variationAxes: { wght } }),
-              });
+              const name = basename(file);
+              const font = FONTS.find((f) => name.startsWith(f));
+              if (!font) return;
+              const input = await readFile(file);
+              const text = [...(font === TITLE_FONT ? titles : all)].join('');
+              const output = await subsetFont(input, text, { targetFormat: 'woff2' });
+              const hash = createHash('sha256').update(output).digest('hex').slice(0, 8);
+              const next = name.replace(/\.[\w-]+\.(woff2|ttf)$/, `.${hash}.woff2`);
               await writeFile(file, output);
+              await rename(file, join(file, '..', next));
+              renamed.push([name, next]);
+              before += input.length;
               after += output.length;
             }),
         );
 
-        // 已刪除的字體檔，連同 @font-face 一起移除
-        for (const file of files.filter((f) => f.endsWith('.css'))) {
-          const css = await readFile(file, 'utf8');
-          const slim = css.replace(/@font-face\s*{[^}]*}/g, (rule) =>
-            [...dropped].some((name) => rule.includes(name)) ? '' : rule,
-          );
-          if (slim !== css) await writeFile(file, slim);
+        for (const file of files.filter((f) => /\.(html|css)$/.test(f))) {
+          const source = await readFile(file, 'utf8');
+          const updated = renamed.reduce((s, [from, to]) => s.replaceAll(from, to), source);
+          if (updated !== source) await writeFile(file, updated);
         }
         logger.info(
-          `${used.size} 個字元，${(before / 1048576).toFixed(1)} MB → ${(after / 1048576).toFixed(2)} MB，移除 ${removed} 個未使用的檔案`,
+          `${renamed.length} 個字體檔，全站 ${all.size} 字、標題 ${titles.size} 字，` +
+            `${(before / 1048576).toFixed(1)} MB → ${Math.round(after / 1024)} KB`,
         );
       },
     },
   };
 }
 
-/** @type {Promise<Map<string, [number, number][]>> | undefined} */
-let rangeMap;
+/** @param {Set<string>} set @param {string} text */
+function add(set, text) {
+  for (const char of text) set.add(char);
+}
 
-/** @param {string[]} files @param {string} font */
-async function unicodeRange(files, font) {
-  rangeMap ??= (async () => {
-    const map = new Map();
-    for (const file of files.filter((f) => f.endsWith('.css'))) {
-      for (const [rule] of (await readFile(file, 'utf8')).matchAll(/@font-face\s*{[^}]*}/g)) {
-        const name = rule.match(/([^/()"']+\.woff2)/)?.[1];
-        const range = rule.match(/unicode-range:\s*([^;}]+)/i)?.[1];
-        if (name && range) map.set(name, parseRange(range));
-      }
+const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+
+/** 取出會用標題字體的文字：h1–h3，以及 class 有 font-display、num、price 的元素 @param {string} html */
+function titleText(html) {
+  /** @type {boolean[]} */
+  const stack = [];
+  let out = '';
+  for (const [token, close, tag, attrs] of html.matchAll(/<(\/?)([a-z][\w-]*)((?:"[^"]*"|[^>"])*)>|<!--[\s\S]*?-->|[^<]+/gi)) {
+    if (!tag) {
+      if (stack.at(-1)) out += token;
+    } else if (close) {
+      stack.pop();
+    } else if (!VOID.test(tag) && !attrs.endsWith('/')) {
+      const own = /^h[1-3]$/.test(tag) || /class="(?:[^"]*\s)?(?:font-display|num|price)[\s"]/.test(attrs);
+      stack.push(own || stack.at(-1) === true);
     }
-    return map;
-  })();
-  return (await rangeMap).get(font.split(/[\\/]/).pop() ?? '');
+  }
+  return out;
 }
-
-/** 解析 U+4E00-4EFF、U+4E?? 等寫法 @param {string} value @returns {[number, number][]} */
-function parseRange(value) {
-  return value.split(',').map((part) => {
-    const [from, to] = part.trim().replace(/^U\+/i, '').split('-');
-    return [parseInt(from.replace(/\?/g, '0'), 16), parseInt((to ?? from).replace(/\?/g, 'F'), 16)];
-  });
-}
-
-/** @param {number} code @param {[number, number][]} ranges */
-const inRanges = (code, ranges) => ranges.some(([a, b]) => code >= a && code <= b);

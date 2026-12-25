@@ -1,7 +1,9 @@
 ---
-import '@fontsource-variable/bodoni-moda/opsz.css';
-import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/noto-sans-tc';
+import titleFont from '@fontsource/line-seed-tw/files/line-seed-tw-chinese-traditional-400-normal.woff2?url';
+import textFont from '@expo-google-fonts/noto-sans-tc/400Regular/NotoSansTC_400Regular.ttf?url';
+import textFontMedium from '@expo-google-fonts/noto-sans-tc/500Medium/NotoSansTC_500Medium.ttf?url';
+import latinFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import numeralFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -18,6 +20,8 @@ interface Props {
 
 const { title, description = site.description, noindex = false, overlayHeader = false } = Astro.props;
 const fullTitle = title ? `${title}｜Beauty Hub 美業共享基地` : `Beauty Hub 美業共享基地｜美甲座位與美容包廂租借`;
+/** 和 styles/fonts.css 是同一批檔案。提早下載，文字才會和畫面一起出現 */
+const fonts = [titleFont, textFont, textFontMedium, latinFont, numeralFont];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(asset('/og.jpg'), Astro.site);
 ---
@@ -27,6 +31,8 @@ const ogImage = new URL(asset('/og.jpg'), Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="expect" href="#page-end" blocking="render" />
+    {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -42,6 +48,38 @@ const ogImage = new URL(asset('/og.jpg'), Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body class="flex min-h-dvh flex-col">
+    {/*
+      載入時不讓畫面跳動：
+      1. 第一次繪製前檢查字體。備妥就直接顯示；沒備妥就先不顯示，等齊了再整頁淡入（最多等到 1.8 秒），
+         文字才不會先用系統字體頂替，或是分批冒出來。
+      2. head 的 rel="expect" 讓瀏覽器讀到頁尾才開始繪製，換頁時會保留上一頁，不會閃白或只畫半頁。
+      3. 網址帶 # 時在第一次繪製前就捲到位置；載入完成才開啟平滑捲動和頁首變色動畫。
+    */}
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        addEventListener('load', () => setTimeout(() => root.classList.add('loaded'), 100));
+        if (!document.fonts) return;
+        const faces = ['400 1em "LINE Seed TW"', '400 1em "Noto Sans TC"', '500 1em "Noto Sans TC"', '400 1em "Hanken Grotesk Variable"', '400 1em "Bodoni Moda Variable"'];
+        const LIMIT = 1800; // 從開始載入起算，超過就先顯示，慢速網路才不會一直空白
+        let ready = false;
+        const fonts = Promise.all(faces.map((f) => document.fonts.load(f, '字')))
+          .catch(() => {})
+          .then(() => (ready = true));
+        requestAnimationFrame(() => {
+          const target = location.hash && scrollY === 0 && document.getElementById(location.hash.slice(1));
+          if (target) {
+            target.scrollIntoView();
+            document.querySelector('[data-overlay]')?.setAttribute('data-solid', ''); // 頁首先換成捲動後的顏色
+          }
+          if (ready || performance.now() > LIMIT) return;
+          root.classList.add('page-loading');
+          const show = () => root.classList.replace('page-loading', 'page-shown');
+          setTimeout(show, LIMIT - performance.now());
+          fonts.then(show);
+        });
+      })();
+    </script>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2"

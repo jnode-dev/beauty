@@ -1,12 +1,5 @@
 @import 'tailwindcss';
-
-/* 中文標題。套件的 css 會連舊格式 woff 一起打包，所以只引用 woff2 */
-@font-face {
-  font-family: 'LINE Seed TW';
-  font-weight: 400;
-  font-display: swap;
-  src: url('@fontsource/line-seed-tw/files/line-seed-tw-chinese-traditional-400-normal.woff2') format('woff2');
-}
+@import './fonts.css';
 
 @theme {
   --color-ink: #1c1113;
@@ -20,10 +13,10 @@
   --color-wine: #4a0e18;
   --color-night: #210408;
 
-  --font-sans: 'Hanken Grotesk Variable', 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei',
+  --font-sans: 'Hanken Grotesk Variable', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei',
     system-ui, sans-serif;
   /* 標題：英文與數字用 Bodoni，中文用 LINE Seed TW。只載入一般體，標題不要再設其他字重 */
-  --font-display: 'Bodoni Moda Variable', 'LINE Seed TW', 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-display: 'Bodoni Moda Variable', 'LINE Seed TW', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 
   /* 字級只有這七階：hero / title / heading / sub / lead / base / sm */
   --text-hero: clamp(min(2.6rem, 11.6vw), 1.2rem + 4.7vw, 6rem);
@@ -46,10 +39,6 @@
   --breakpoint-3xl: 112rem;
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 @layer base {
   :root {
     /* 版面：12 欄，欄距 2rem。右欄一律從第 7 欄開始（.col-b） */
@@ -59,7 +48,6 @@
     --bleed: calc(var(--gutter) + max(0px, (100vw - 104rem) / 2));
   }
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
@@ -73,6 +61,16 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
     overflow-x: clip;
+  }
+  /* 以下三個 class 由 Base.astro 的腳本控制 */
+  .page-loading body {
+    opacity: 0;
+  }
+  .page-shown body {
+    transition: opacity 0.18s;
+  }
+  html.loaded {
+    scroll-behavior: smooth;
   }
   h1,
   h2,
@@ -110,15 +108,12 @@
     display: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html.loaded {
       scroll-behavior: auto;
     }
     *,
     ::before,
-    ::after,
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
+    ::after {
       animation-duration: 0.01ms !important;
       animation-delay: 0s !important;
       animation-timeline: auto !important;
