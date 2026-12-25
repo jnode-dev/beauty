@@ -1,0 +1,68 @@
+---
+/**
+ * 標記要動的元素，進到畫面時播放，樣式在 styles/motion.css。
+ * 內嵌在頁尾，第一次繪製前就會執行，內容不會先出現又消失。
+ */
+---
+
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const kinds = {
+      title: 'main :is(h1, h2):not(.sr-only, .prose-legal *)',
+      photo: 'main :is(.drift, figure.bleed-r)',
+      item: 'main :is(.rows > *, .rule, .border-t > details, ul.border-ink > li, table:not(.board) :is(tbody tr, thead th))',
+      text: 'main :is(.text-lead, .btn:not(form *, slot-board *, table *, .rule *), .wrap > .link, .text-lead ~ .link, h1 ~ .link)',
+      still: 'main :is([data-form-shell]:not(:has(slot-board)), .prose-legal, svg[role="img"])',
+      mark: 'footer svg:last-child',
+    };
+    const TOO_FAST = 3.5; // px/ms，滑得比這快就直接顯示，不讓人等
+
+    let entering = true;
+    let speed = 0;
+    let last = { y: scrollY, t: performance.now() };
+    addEventListener(
+      'scroll',
+      () => {
+        const now = { y: scrollY, t: performance.now() };
+        if (now.t - last.t < 8) return;
+        speed = Math.abs(now.y - last.y) / (now.t - last.t);
+        last = now;
+      },
+      { passive: true },
+    );
+
+    const reveal = (entries, observer) => {
+      const order = new Map();
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        const passed = !isIntersecting && boundingClientRect.bottom < 0;
+        if (!isIntersecting && !passed) continue;
+        observer.unobserve(target);
+        if (passed || (!entering && speed > TOO_FAST)) {
+          target.dataset.in = 'shown';
+          continue;
+        }
+        const n = order.get(target.parentElement) ?? 0;
+        order.set(target.parentElement, n + 1);
+        target.style.setProperty('--n', Math.min(n, 7));
+        target.dataset.in = entering ? 'load' : '';
+      }
+    };
+    // 載入時就在畫面裡的一起進場；其他的等捲進畫面一點點再播
+    const onEnter = new IntersectionObserver((entries, observer) => {
+      reveal(entries, observer);
+      entering = false;
+    });
+    const onScroll = new IntersectionObserver(reveal, { rootMargin: '0px 0px -3%' });
+
+    for (const [kind, selector] of Object.entries(kinds)) {
+      for (const el of document.querySelectorAll(selector)) {
+        if (el.dataset.m) continue;
+        el.dataset.m = kind;
+        const { top, bottom } = el.getBoundingClientRect();
+        const visible = top < innerHeight && bottom > 0;
+        // 頁尾字標貼著頁底，不能要求再往上捲
+        (visible || kind === 'mark' ? onEnter : onScroll).observe(el);
+      }
+    }
+  }
+</script>

@@ -5,8 +5,10 @@ import textFontMedium from '@expo-google-fonts/noto-sans-tc/500Medium/NotoSansTC
 import latinFont from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import numeralFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
 import '../styles/global.css';
+import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Motion from '../components/Motion.astro';
 import { site } from '../data/site';
 import { asset } from '../lib/url';
 
@@ -31,6 +33,10 @@ const ogImage = new URL(asset('/og.jpg'), Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // 從站內其他頁換過來的，進場要等換頁的淡入，見 styles/motion.css
+      addEventListener('pagereveal', (e) => e.viewTransition && document.documentElement.classList.add('page-turned'));
+    </script>
     <link rel="expect" href="#page-end" blocking="render" />
     {fonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <title>{fullTitle}</title>
@@ -89,5 +95,6 @@ const ogImage = new URL(asset('/og.jpg'), Astro.site);
     <Header overlay={overlayHeader} />
     <main id="main" class="flex-1"><slot /></main>
     <Footer />
+    <Motion />
   </body>
 </html>
