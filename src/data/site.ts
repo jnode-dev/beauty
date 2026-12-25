@@ -9,9 +9,9 @@ export const site = {
   /** 目前是示範資料，只顯示文字、不能點，免得訪客打給陌生人。換成真的之後改成 false */
   contactIsSample: true,
   phone: '0912-345-678' as string | null,
-  email: 'hello@beautyhub.example' as string | null,
-  line: { id: '@beautyhub.zhongli', url: '' } as { id: string; url: string } | null,
-  instagram: { id: '@beautyhub.zhongli', url: '' } as { id: string; url: string } | null,
+  email: 'hello@beautyhub.com' as string | null,
+  line: { id: '@beautyhub.uch', url: '' } as { id: string; url: string } | null,
+  instagram: { id: '@beautyhub.uch', url: '' } as { id: string; url: string } | null,
   /** 頁尾的專題聲明。若日後轉為實際營運，改成 null 即可移除。 */
   projectNotice: '本網站為行銷管理課程專題作品，價格、時段、據點與聯絡方式皆為企劃示範。' as string | null,
 };
