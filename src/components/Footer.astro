@@ -1,15 +1,8 @@
 ---
-import { footerNav, site } from '../data/site';
+import { contacts, footerNav, site } from '../data/site';
 import { url } from '../lib/url';
 import Lines from './Lines.astro';
 import Wordmark from './Wordmark.astro';
-
-const contacts = [
-  site.phone && { label: site.phone, href: `tel:${site.phone.replace(/[^\d+]/g, '')}` },
-  site.email && { label: site.email, href: `mailto:${site.email}` },
-  site.lineUrl && { label: 'LINE 官方帳號', href: site.lineUrl },
-  site.instagramUrl && { label: 'Instagram', href: site.instagramUrl },
-].filter((c) => !!c);
 ---
 
 <footer id="page-end" class="on-dark overflow-hidden bg-night">
@@ -19,15 +12,14 @@ const contacts = [
         <p class="font-display text-heading"><Lines text={site.slogan} /></p>
         {
           contacts.length > 0 && (
-            <ul class="mt-7 space-y-3">
+            <dl class="mt-8 grid grid-cols-[5.5rem_1fr] gap-y-2.5 text-[0.9375rem]">
               {contacts.map((c) => (
-                <li>
-                  <a class="link" href={c.href}>
-                    {c.label}
-                  </a>
-                </li>
+                <Fragment>
+                  <dt class="text-soft">{c.label}</dt>
+                  <dd>{c.href ? <a href={c.href} class="hover:underline hover:underline-offset-4">{c.value}</a> : c.value}</dd>
+                </Fragment>
               ))}
-            </ul>
+            </dl>
           )
         }
       </div>

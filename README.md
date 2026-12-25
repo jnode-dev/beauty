@@ -29,7 +29,7 @@ npm run build    # 輸出到 dist/
 | 首頁會動的甲片 | `src/scripts/hero-nails.ts`（WebGL）；配色在 `SHADES`，和 `src/assets/renders/hero*.jpg` 是同一個場景，靜態圖是備援 |
 | 時段表的甲片 | `src/assets/nails/`，檔名就是色名，要和 `src/scripts/slot-board.ts` 的 `SHADES` 一致 |
 
-`site.ts` 裡的電話、Email、LINE、Instagram 目前是 `null`，填上後會自動出現在頁尾與聯絡頁。
+`site.ts` 裡的電話、Email、LINE、Instagram 目前是示範資料，會出現在頁尾與聯絡頁，但只是文字、不能點。換成真的之後，把 `contactIsSample` 改成 `false` 就會變成連結，頁尾聲明 `projectNotice` 也要一起改。沒有的項目填 `null` 就會隱藏。
 
 ## 開幕之後
 

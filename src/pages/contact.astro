@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import ApiForm from '../components/ApiForm.astro';
 import Field from '../components/Field.astro';
 import { beforeOpening } from '../data/locations';
-import { site } from '../data/site';
+import { contacts, site } from '../data/site';
 import { url } from '../lib/url';
 
 const topics = [
@@ -44,6 +44,22 @@ const shortcuts = [
       </ApiForm>
       </div>
       <aside class="col-a self-start lg:row-start-1">
+        {
+          contacts.length > 0 && (
+            <section class="mb-16">
+              <h2 class="text-heading">直接找我們</h2>
+              <dl class="rows mt-6">
+                {contacts.map((c) => (
+                  <div class="grid grid-cols-[6rem_1fr] gap-x-4 py-3.5">
+                    <dt class="text-soft">{c.label}</dt>
+                    <dd>{c.href ? <a href={c.href} class="link">{c.value}</a> : c.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {site.contactIsSample && <p class="mt-4 text-sm text-soft">以上是示範資料，還不能實際聯絡。</p>}
+            </section>
+          )
+        }
         <h2 class="text-heading">也許你在找</h2>
         <ul class="rows mt-6">
           {
@@ -55,14 +71,6 @@ const shortcuts = [
             ))
           }
         </ul>
-        {
-          (site.email || site.phone) && (
-            <p class="mt-6">
-              {site.phone && <span class="block">電話：{site.phone}</span>}
-              {site.email && <a class="link" href={`mailto:${site.email}`}>{site.email}</a>}
-            </p>
-          )
-        }
       </aside>
     </div>
   </div>

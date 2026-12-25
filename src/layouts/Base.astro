@@ -44,6 +44,8 @@ const ogImage = new URL(asset('/og.jpg'), Astro.site);
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
     <meta name="theme-color" content="#ffffff" />
+    {/* 示範電話不要被 iPhone 自動變成可以撥打的連結 */}
+    {site.contactIsSample && <meta name="format-detection" content="telephone=no" />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:site_name" content="Beauty Hub 美業共享基地" />
