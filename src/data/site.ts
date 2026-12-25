@@ -14,7 +14,7 @@ export const site = {
   projectNotice: '本網站為行銷管理課程專題作品，價格、時段與據點皆為企劃示範。' as string | null,
 };
 
-export const team = ['翁人傑', '徐雅淇', '蔣郁欣', '余佩琪'];
+export const team = ['徐雅淇', '蔣郁欣', '余佩琪', '翁人傑'];
 
 export const mainNav = [
   { href: '/pros', label: '美業師進駐' },

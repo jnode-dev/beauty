@@ -11,7 +11,7 @@
       title: 'main :is(h1, h2):not(.sr-only, .prose-legal *)',
       photo: 'main :is(.drift, figure.bleed-r)',
       item: 'main :is(.rows > *, .rule, .border-t > details, ul.border-ink > li, table:not(.board) :is(tbody tr, thead th))',
-      text: 'main :is(.text-lead, .btn:not(form *, slot-board *, table *, .rule *), .wrap > .link, .text-lead ~ .link, h1 ~ .link)',
+      text: 'main :is(.text-lead, h1 + p, .btn:not(form *, slot-board *, table *, .rule *), .wrap > .link, .text-lead ~ .link, h1 ~ .link)',
       still: 'main :is([data-form-shell]:not(:has(slot-board)), .prose-legal, svg[role="img"])',
       mark: 'footer svg:last-child',
     };

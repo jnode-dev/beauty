@@ -5,8 +5,8 @@ import SplitHero from '../components/SplitHero.astro';
 import Lines from '../components/Lines.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Steps from '../components/Steps.astro';
-import nailRoom from '../assets/photos/nail-room.jpg';
-import lounge from '../assets/photos/lounge.jpg';
+import station from '../assets/renders/station.jpg';
+import towels from '../assets/renders/towels.jpg';
 import { addon, ntd } from '../data/plans';
 import { url } from '../lib/url';
 
@@ -31,9 +31,8 @@ const extras = ['高階儀器租用', '耗材購買', '櫃檯接待', '代為清
     current="美業師進駐"
     title={['有手藝', '就能開工']}
     lead={'開店最花錢的是店租和裝潢，這兩件事交給我們。\n你用多久，就付多久。'}
-    image={nailRoom}
-    alt="美甲工作桌與美容床，牆上陳列各色甲油"
-    caption="空間示意圖"
+    image={station}
+    alt="亮起的拱形美甲燈下，擺著手枕、彩繪筆和兩瓶甲油"
     tone="wine"
   >
     <a href={url('/booking')} class="btn btn-white mt-9">預約空間</a>
@@ -68,7 +67,7 @@ const extras = ['高階儀器租用', '耗材購買', '櫃檯接待', '代為清
   <section class="overflow-hidden">
     <div class="wrap cols gap-y-0!">
       <div class="bleed-l drift max-lg:aspect-[4/3] lg:col-span-5">
-        <Image src={lounge} alt="接待吧台與窗邊等候區" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 80vw, 100vw" quality={88} style="object-position:66% 50%" />
+        <Image src={towels} alt="摺好的毛巾和一瓶洗手乳" widths={[640, 960, 1300]} sizes="(min-width: 1024px) 60vw, 100vw" quality={88} />
       </div>
       <div class="col-b space-y-16 py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
         <div>

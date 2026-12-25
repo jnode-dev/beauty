@@ -5,8 +5,8 @@ import SplitHero from '../../components/SplitHero.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Lines from '../../components/Lines.astro';
 import FloorPlan from '../../components/FloorPlan.astro';
-import nailRoom from '../../assets/photos/nail-room.jpg';
-import classroom from '../../assets/photos/class.jpg';
+import lounge from '../../assets/photos/lounge.jpg';
+import stools from '../../assets/renders/stools.jpg';
 import { flagship, zones } from '../../data/locations';
 import { slotTimes } from '../../data/plans';
 import { url } from '../../lib/url';
@@ -27,9 +27,9 @@ const facts = [
     crumbs={[{ href: '/locations', label: '據點空間' }]}
     title={['中壢首站']}
     lead={'想安靜做睫毛，有獨立包廂。\n想邊做邊和客人聊天，有美甲座。'}
-    image={nailRoom}
-    alt="美甲座位，牆上陳列各色甲油"
-    position="24% 50%"
+    image={lounge}
+    alt="玻璃隔間的包廂，中央是接待吧台，窗邊有等候沙發"
+    position="66% 50%"
     caption="空間示意圖"
     tone="blush"
   >
@@ -86,7 +86,7 @@ const facts = [
         <a href={url('/courses')} class="link mt-9 self-start">看課程</a>
       </div>
       <div class="col-b bleed-r drift max-lg:order-first max-lg:aspect-[4/3] lg:min-h-[38rem]">
-        <Image src={classroom} alt="公共區作為教室使用的情境" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 72vw, 100vw" quality={88} />
+        <Image src={stools} alt="三排淺色圓凳面向最前面的一張紅色圓凳" widths={[640, 1000, 1600]} sizes="(min-width: 1024px) 56vw, 100vw" quality={88} />
       </div>
     </div>
   </section>

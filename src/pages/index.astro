@@ -7,15 +7,16 @@ import SlotBoard from '../components/SlotBoard.astro';
 import Price from '../components/Price.astro';
 import Lines from '../components/Lines.astro';
 import SectionHead from '../components/SectionHead.astro';
-import gifts from '../assets/renders/gifts.jpg';
-import giftsPortrait from '../assets/renders/gifts-portrait.jpg';
-import bottles from '../assets/renders/bottles.jpg';
-import lounge from '../assets/photos/lounge.jpg';
+import gifts from '../assets/renders/gifts-home.jpg';
+import giftsPortrait from '../assets/renders/gifts-home-portrait.jpg';
+import maquette from '../assets/renders/maquette.jpg';
+import openBottle from '../assets/renders/open.jpg';
+import palette from '../assets/renders/palette.jpg';
 import nailRoom from '../assets/photos/nail-room.jpg';
-import classroom from '../assets/photos/class.jpg';
 import { plans } from '../data/plans';
 import { courses } from '../data/courses';
 import { site } from '../data/site';
+import { showsSampleWeek } from '../lib/api';
 import { url } from '../lib/url';
 
 const figures = [
@@ -31,7 +32,12 @@ const figures = [
     <div class="hero-shade absolute inset-x-0 top-0 h-56"></div>
     <div class="wrap relative pb-14 lg:pb-[clamp(3.5rem,8vh,5.5rem)]">
       <h1 class="text-hero"><Lines text={site.slogan} /></h1>
-      <p class="mt-7 text-lead text-white/90 lg:mt-8"><span class="ph">你有手藝，我們有位子。</span><br class="max-sm:hidden" /><span class="ph">空著的那一片，留給你。</span></p>
+      {/* 寬螢幕併一列，中間一條短線；手機放不下就分兩行 */}
+      <p class="mt-7 flex flex-col whitespace-nowrap text-sub text-white/90 sm:flex-row sm:items-center lg:mt-8">
+        <span>你有手藝，我們有位置<span class="sr-only">。</span></span>
+        <span aria-hidden="true" class="mx-[0.9em] hidden h-px w-[2.2em] bg-white/60 sm:block"></span>
+        <span>空著的那一片，留給你</span>
+      </p>
       <a href={url('/booking')} class="btn btn-white mt-9">預約首租體驗</a>
     </div>
   </section>
@@ -51,7 +57,7 @@ const figures = [
         </figure>
         <figure class="lg:col-span-4">
           <div class="drift aspect-[4/3] lg:aspect-auto lg:h-[clamp(26rem,40vw,42rem)]">
-            <Image src={classroom} alt="講師在工作床旁示範，學員圍著觀看" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 64vw, 100vw" quality={88} style="object-position:47% 50%" />
+            <Image src={palette} alt="調色盤上九滴不同顏色的甲油，上面擱著一支彩繪筆" widths={[480, 800, 1200]} sizes="(min-width: 1024px) 34vw, 100vw" quality={88} />
           </div>
           <figcaption class="mt-4 flex flex-wrap gap-x-4">
             <span class="font-medium">進修課</span>
@@ -67,7 +73,7 @@ const figures = [
     <div class="wrap">
       <SlotBoard variant="hero">
         <h2 class="text-title"><Lines text={['挑一片空的', '就是你的']} /></h2>
-        <p class="mt-6 max-w-[30rem] text-lead text-soft">這是中壢首站的時段表，一片是 3 小時。<span class="ph">同一個位置選滿 3 片，自動改算單日價。</span></p>
+        <p class="mt-6 max-w-[30rem] text-lead text-soft"><span class="ph">{showsSampleWeek ? '中壢首站開幕後的一週，一片是 3 小時。' : '這是中壢首站的時段表，一片是 3 小時。'}</span><span class="ph">同一個位置選滿 3 片，自動改算單日價。</span></p>
       </SlotBoard>
     </div>
   </section>
@@ -93,7 +99,7 @@ const figures = [
         <a href={url('/locations/zhongli')} class="link mt-12 self-start">看空間配置</a>
       </div>
       <div class="col-b bleed-r drift max-lg:order-first max-lg:aspect-[4/3] lg:min-h-[44rem]">
-        <Image src={lounge} alt="基地示意：玻璃隔間的包廂，中央是接待吧台，窗邊有等候沙發" widths={[640, 960, 1344]} sizes="(min-width: 1024px) 80vw, 100vw" quality={88} style="object-position:64% 50%" />
+        <Image src={maquette} alt="中壢首站的立體模型：後排 4 間包廂，前排是交流區、接待區和美甲區" widths={[640, 1000, 1500]} sizes="(min-width: 1024px) 52vw, 100vw" quality={88} />
       </div>
     </div>
   </section>
@@ -124,7 +130,7 @@ const figures = [
   <section class="overflow-hidden bg-blush/60">
     <div class="wrap cols gap-y-0!">
       <div class="bleed-l drift max-lg:aspect-[4/3] lg:col-span-5 lg:min-h-[42rem]">
-        <Image src={bottles} alt="三瓶指甲油並排，深紅、玫瑰粉與裸色" widths={[640, 1000, 1500]} sizes="(min-width: 1024px) 46vw, 100vw" quality={90} />
+        <Image src={openBottle} alt="打開的紅色甲油，刷頭在桌上畫出一筆" widths={[640, 1000, 1500]} sizes="(min-width: 1024px) 46vw, 100vw" quality={90} />
       </div>
       <div class="col-b flex flex-col justify-center py-[clamp(4.5rem,2.75rem+5.2vw,9rem)]">
         <h2 class="text-title"><Lines text={['還沒有證照', '就從這裡開始']} /></h2>
@@ -147,7 +153,7 @@ const figures = [
   </section>
 
   <section class="on-dark relative overflow-hidden bg-cherry-deep">
-    <ArtPicture landscape={gifts} portrait={giftsPortrait} alt="顧客會員禮：外出盥洗包、護手霜、面膜與身體乳" position="78% 50%" class="h-[clamp(44rem,150vw,54rem)] w-full object-cover lg:h-[clamp(36rem,46vw,52rem)]" />
+    <ArtPicture landscape={gifts} portrait={giftsPortrait} alt="顧客會員禮：護手霜、身體乳、面膜與盥洗包放在高低展示台上" position="78% 50%" class="h-[clamp(44rem,150vw,54rem)] w-full object-cover lg:h-[clamp(36rem,46vw,52rem)]" />
     <div class="absolute inset-0 flex items-start lg:items-center">
       <div class="wrap pt-16 lg:pt-0">
         <h2 class="text-title"><Lines text={['來做指甲', '帶份禮物回家']} /></h2>

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import SplitHero from '../../components/SplitHero.astro';
 import Lines from '../../components/Lines.astro';
-import lounge from '../../assets/photos/lounge.jpg';
+import houses from '../../assets/renders/houses.jpg';
 import { flagship, locations } from '../../data/locations';
 import { url } from '../../lib/url';
 
@@ -16,7 +16,7 @@ const partners = [
 ---
 
 <Base title="據點空間" description="Beauty Hub 首站位於桃園中壢，約 45 坪，設有 4 間獨立包廂與 2 個美甲座位。台北、台中、高雄規劃中。">
-  <SplitHero current="據點空間" title={['從中壢開始', '走向全台']} lead={'先把第一站做好，再一個城市一個城市走。\n據點多了，月租會員就能跨區預約。'} image={lounge} alt="中壢首站空間示意：玻璃隔間的包廂與等候區" caption="空間示意圖" tone="blush" position="22% 50%">
+  <SplitHero current="據點空間" title={['從中壢開始', '走向全台']} lead={'先把第一站做好，再一個城市一個城市走。\n據點多了，月租會員就能跨區預約。'} image={houses} alt="一排四間小店，只有第一間亮著燈，另外三間還沒上色" tone="blush">
     <a href={url(`/locations/${flagship.slug}`)} class="btn btn-primary mt-9">看中壢首站</a>
   </SplitHero>
 

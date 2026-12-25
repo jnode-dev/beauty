@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import SplitHero from '../components/SplitHero.astro';
 import Lines from '../components/Lines.astro';
-import lounge from '../assets/photos/lounge.jpg';
+import chair from '../assets/renders/chair.jpg';
 import { site, team } from '../data/site';
 import { url } from '../lib/url';
 
@@ -15,7 +15,7 @@ const phases = [
 ---
 
 <Base title="關於我們" description="開店資金高、地點受限、缺少資源，Beauty Hub 美業共享基地想替美業師解決這些問題，從桃園中壢開始。">
-  <SplitHero current="關於我們" title={['好手藝', '值得一個好位置']} image={lounge} alt="玻璃隔間的包廂與等候區" caption="空間示意圖" tone="mist" position="74% 50%" />
+  <SplitHero current="關於我們" title={['好手藝', '值得一個好位置']} image={chair} alt="一張酒紅色絨布單椅" tone="mist" />
 
   <section class="section">
     <div class="wrap cols">
