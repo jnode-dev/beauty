@@ -2,12 +2,11 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ArtPicture from '../components/ArtPicture.astro';
+import HeroNails from '../components/HeroNails.astro';
 import SlotBoard from '../components/SlotBoard.astro';
 import Price from '../components/Price.astro';
 import Lines from '../components/Lines.astro';
 import SectionHead from '../components/SectionHead.astro';
-import hero from '../assets/renders/hero.jpg';
-import heroPortrait from '../assets/renders/hero-portrait.jpg';
 import gifts from '../assets/renders/gifts.jpg';
 import giftsPortrait from '../assets/renders/gifts-portrait.jpg';
 import bottles from '../assets/renders/bottles.jpg';
@@ -28,14 +27,7 @@ const figures = [
 
 <Base overlayHeader>
   <section class="on-dark relative flex min-h-[max(38rem,100svh)] items-end overflow-hidden bg-wine">
-    <ArtPicture
-      landscape={hero}
-      portrait={heroPortrait}
-      eager
-      alt="整齊排列的亮面甲片，深紅、裸粉與珍珠色交錯，其中一格只有空白的輪廓"
-      position="100% 50%"
-      class="absolute inset-0 h-full w-full object-cover [@media(max-aspect-ratio:3/2)]:object-[74%_50%]!"
-    />
+    <HeroNails />
     <div class="hero-shade absolute inset-x-0 top-0 h-56"></div>
     <div class="wrap relative pb-14 lg:pb-[clamp(3.5rem,8vh,5.5rem)]">
       <h1 class="text-hero"><Lines text={site.slogan} /></h1>

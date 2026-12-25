@@ -39,6 +39,17 @@ class SlotBoard extends HTMLElement {
       button.addEventListener('click', () => this.#load(this.#dates[i]));
     });
 
+    // 上色動畫等時段表捲進畫面才播，不然載入時就播完了
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.dataset.seen = '';
+        seen.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    seen.observe(this.querySelector('table')!);
+
     const dateInput = this.querySelector<HTMLInputElement>('[data-date-input]');
     if (dateInput) {
       dateInput.min = this.#dates[0];

@@ -1,0 +1,76 @@
+---
+/** 首頁主視覺：靜態圖打底，能跑 WebGL 時由 src/scripts/hero-nails.ts 接手，甲片會上色、反光並跟著滑鼠 */
+import ArtPicture from './ArtPicture.astro';
+import hero from '../assets/renders/hero.jpg';
+import heroPortrait from '../assets/renders/hero-portrait.jpg';
+---
+
+<hero-nails class="absolute inset-0 block">
+  <script is:inline>
+    // 第一次進站或重新整理時播放上色進場，從其他頁回到首頁不重播。
+    // 播放時先不顯示已經上好色的靜態圖；2.5 秒內沒接手就放棄進場
+    {
+      const el = document.currentScript.parentElement;
+      try {
+        const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+        if (window.WebGL2RenderingContext && (reloaded || !sessionStorage.nails) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          el.dataset.intro = '';
+          setTimeout(() => 'live' in el.dataset || delete el.dataset.intro, 2500);
+        }
+      } catch {}
+    }
+  </script>
+  <ArtPicture
+    landscape={hero}
+    portrait={heroPortrait}
+    eager
+    alt="整齊排列的亮面甲片，深紅、裸粉與珍珠色交錯，其中一格只有空白的輪廓"
+    position="100% 50%"
+    class="absolute inset-0 h-full w-full object-cover [@media(max-aspect-ratio:3/2)]:object-[74%_50%]!"
+  />
+  <canvas aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+  <a href="#board" data-slot class="slot-link"><span>留給你</span><span class="sr-only">，挑一個空的時段</span></a>
+</hero-nails>
+
+<style>
+  /* 進場時先露出和場景一樣的牆面顏色 */
+  hero-nails[data-intro] {
+    background: linear-gradient(#52151d, #50121a);
+  }
+  hero-nails[data-intro] :global(img) {
+    opacity: 0;
+  }
+  canvas {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  hero-nails[data-live] canvas {
+    opacity: 1;
+  }
+  hero-nails[data-intro] canvas {
+    transition: none;
+  }
+
+  .slot-link {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    translate: -50% -50%;
+    border-radius: 50% 50% 34% 34% / 62% 62% 26% 26%;
+    color: #fff;
+    font-size: clamp(0.75rem, 0.6rem + 0.45vw, 1rem);
+    letter-spacing: 0.08em;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+  hero-nails[data-ready][data-live] .slot-link {
+    visibility: visible;
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import '../scripts/hero-nails';
+</script>

@@ -228,8 +228,21 @@ const vars = [`--nail-open:url("${openNail}")`, `--key-open:url("${openKey}")`, 
   .slot[data-state='booked'] {
     background-image: var(--shade);
     filter: drop-shadow(0 4px 5px rgb(67 10 21 / 0.22));
-    animation: polish 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
-    animation-delay: calc(var(--i) * 45ms);
+    animation: polish 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  /* 上完色後，空的甲片依序輕輕抬一下，提示可以點 */
+  .slot[data-state='open'][aria-pressed='false'] {
+    animation: invite 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+    animation-delay: calc(900ms + var(--i) * 70ms);
+  }
+  slot-board:not([data-seen]) .slot {
+    animation-play-state: paused;
+  }
+  @keyframes invite {
+    45% {
+      transform: translateY(-7px);
+    }
   }
   @keyframes polish {
     from {

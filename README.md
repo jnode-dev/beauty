@@ -26,6 +26,7 @@ npm run build    # 輸出到 dist/
 | 品牌顏色、字體 | `src/styles/global.css` |
 | 照片 | `src/assets/photos/` |
 | 主視覺與產品圖（3D 渲染） | `src/assets/renders/` |
+| 首頁會動的甲片 | `src/scripts/hero-nails.ts`（WebGL）；配色在 `SHADES`，和 `src/assets/renders/hero*.jpg` 是同一個場景，靜態圖是備援 |
 | 時段表的甲片 | `src/assets/nails/`，檔名就是色名，要和 `src/scripts/slot-board.ts` 的 `SHADES` 一致 |
 
 `site.ts` 裡的電話、Email、LINE、Instagram 目前是 `null`，填上後會自動出現在頁尾與聯絡頁。
