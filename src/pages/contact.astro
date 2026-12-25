@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ApiForm from '../components/ApiForm.astro';
 import Field from '../components/Field.astro';
+import { beforeOpening } from '../data/locations';
 import { site } from '../data/site';
 import { url } from '../lib/url';
 
@@ -14,7 +15,7 @@ const topics = [
   { value: 'other', label: '其他' },
 ];
 const shortcuts = [
-  { href: '/booking', label: '預約空間', body: '想好日期了，直接看空檔' },
+  { href: '/booking', label: '預約空間', body: beforeOpening ? '先挑開幕後想要的時段' : '想好日期了，直接看空檔' },
   { href: '/guests#register', label: '登記開幕禮', body: '中壢首站一開幕就通知你' },
   { href: '/faq', label: '常見問題', body: '價格、門禁、課程與合作' },
 ];
@@ -27,6 +28,7 @@ const shortcuts = [
       <div class="col-b lg:row-start-1">
       <ApiForm
         endpoint="inquiries"
+        noun="訊息"
         submitLabel="送出訊息"
         successTitle="收到你的訊息了"
         successBody="我們會用 Email 回覆你。"

@@ -8,6 +8,12 @@ export function dayFromToday(offset: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** 從明天起第一個週一，是今天之後的第幾天 */
+export function daysToMonday(): number {
+  const day = new Date(`${dayFromToday(0)}T00:00:00Z`).getUTCDay();
+  return ((8 - day) % 7) || 7;
+}
+
 const weekday = new Intl.DateTimeFormat('zh-TW', { weekday: 'short', timeZone: 'UTC' });
 
 export function describeDay(iso: string) {

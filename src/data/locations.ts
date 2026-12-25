@@ -10,7 +10,8 @@ export interface Location {
   slug: string;
   city: string;
   name: string;
-  status: 'preparing' | 'planned';
+  /** preparing 籌備中、open 營業中、planned 規劃中 */
+  status: 'preparing' | 'open' | 'planned';
   statusLabel: string;
   summary: string;
   spaces: Space[];
@@ -63,6 +64,9 @@ export const locations: Location[] = [
 ];
 
 export const flagship = locations[0];
+
+/** 首站還沒開幕。開幕後把上面的 status 改成 'open'，時段表、預約頁和常見問題的說法會一起換掉 */
+export const beforeOpening = flagship.status === 'preparing';
 
 export const zones = [
   {

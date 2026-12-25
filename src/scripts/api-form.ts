@@ -4,12 +4,14 @@ type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 /**
  * 頁面可以監聽 form 的兩個事件：
- * "collect"：補上額外欄位或錯誤（例如預約頁的時段）。
+ * "collect"：補上額外欄位、錯誤或明細（例如預約頁的時段）。
  * "reject"：有欄位沒過，detail 是各欄錯誤；在捲到第一個錯誤之前觸發，可先展開收起來的區塊。
  */
 export interface CollectDetail {
   payload: Record<string, unknown>;
   errors: Record<string, string>;
+  /** 送出後顯示的明細。typed 是使用者自己打的字 */
+  recap: { label: string; value: string; typed?: boolean }[];
 }
 
 function messageFor(control: Control): string {
@@ -46,6 +48,46 @@ function showError(form: HTMLFormElement, name: string, message: string) {
     .forEach((c) => (message ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid')));
 }
 
+/** 欄位在明細裡的內容；沒有標籤或沒填就不列 */
+function recapOf(controls: Control[]): CollectDetail['recap'] {
+  const rows = new Map<string, CollectDetail['recap'][number]>();
+  for (const control of controls) {
+    const { label, text } = control.dataset;
+    if (!label || control.name === 'consent') continue;
+    const option = control instanceof HTMLSelectElement ? control.selectedOptions[0]?.text : undefined;
+    const isCheckbox = control instanceof HTMLInputElement && control.type === 'checkbox';
+    if (isCheckbox ? !control.checked : control.value.trim() === '') continue;
+    const [year, month, day] = control.type === 'date' ? control.value.split('-').map(Number) : [];
+    const date = year ? `${year} 年 ${month} 月 ${day} 日` : undefined;
+    const value = text ?? option ?? date ?? (isCheckbox ? control.closest('label')!.textContent!.trim() : control.value.trim());
+    const row = rows.get(control.name);
+    if (row) row.value += `、${value}`;
+    else rows.set(control.name, { label, value, typed: !text && !option && !date && !isCheckbox });
+  }
+  return [...rows.values()];
+}
+
+function showRecap(list: HTMLElement, recap: CollectDetail['recap']) {
+  list.replaceChildren(
+    ...recap.map(({ label, value, typed }) => {
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-[6rem_1fr] gap-x-4 py-3.5';
+      const term = document.createElement('dt');
+      term.className = 'text-soft';
+      term.textContent = label;
+      const detail = document.createElement('dd');
+      detail.textContent = value;
+      if (typed) detail.className = 'typed whitespace-pre-line';
+      row.append(term, detail);
+      return row;
+    }),
+  );
+}
+
+/** 比畫面高的區塊對齊上緣，其他的置中 */
+const scrollToBlock = (el: HTMLElement) =>
+  el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
+
 function collect(form: HTMLFormElement): CollectDetail {
   const payload: Record<string, unknown> = {};
   const errors: Record<string, string> = {};
@@ -65,7 +107,7 @@ function collect(form: HTMLFormElement): CollectDetail {
       payload[name] = control.value.trim();
     }
   }
-  const detail = { payload, errors };
+  const detail = { payload, errors, recap: recapOf(controlsOf(form)) };
   form.dispatchEvent(new CustomEvent<CollectDetail>('collect', { detail }));
   return detail;
 }
@@ -77,8 +119,7 @@ function focusFirstError(form: HTMLFormElement, errors: Record<string, string>) 
   if (!first) return;
   const control = first.querySelector<HTMLElement>('input:enabled, select:enabled, textarea:enabled, button:enabled');
   control?.focus({ preventScroll: true });
-  // 比畫面高的欄位（例如時段表）對齊上緣，才看得到寫在最上面的錯誤
-  first.scrollIntoView({ block: first.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
+  scrollToBlock(first); // 時段表比畫面高，錯誤寫在最上面
 }
 
 document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form) => {
@@ -100,7 +141,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
     e.preventDefault();
     if (button.disabled) return;
     formError.hidden = true;
-    const { payload, errors } = collect(form);
+    const { payload, errors, recap } = collect(form);
     form.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => {
       showError(form, f.dataset.field!, errors[f.dataset.field!] ?? '');
     });
@@ -114,10 +155,11 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
       const reference = done.querySelector<HTMLElement>('[data-reference]')!;
       reference.hidden = result.reference === null;
       reference.querySelector('strong')!.textContent = result.reference;
+      showRecap(done.querySelector<HTMLElement>('[data-recap]')!, recap);
       form.hidden = true;
       done.hidden = false;
       done.querySelector<HTMLElement>('h3')!.focus({ preventScroll: true });
-      done.scrollIntoView({ block: 'center' });
+      scrollToBlock(done);
     } catch (err) {
       const fields = err instanceof ApiError ? err.fields : {};
       Object.entries(fields).forEach(([name, message]) => showError(form, name, message));

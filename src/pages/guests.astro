@@ -57,7 +57,7 @@ const presents = [
         <p class="mt-6 text-lead text-soft">留下聯絡方式，中壢首站一開幕就通知你。</p>
       </div>
       <div class="col-b lg:row-span-2">
-        <ApiForm endpoint="guests" submitLabel="登記開幕禮" successTitle="登記完成" successBody="中壢首站開幕時，我們會用 Email 告訴你怎麼領。" purpose="通知開幕與會員禮">
+        <ApiForm endpoint="guests" noun="登記" submitLabel="登記開幕禮" successTitle="登記完成" successBody="中壢首站開幕時，我們會用 Email 告訴你怎麼領。" purpose="通知開幕與會員禮">
           <Field name="name" label="姓名" required autocomplete="name" />
           <div class="grid gap-x-[var(--gap)] gap-y-8 sm:grid-cols-2">
             <Field name="email" label="Email" type="email" required autocomplete="email" />
@@ -68,7 +68,7 @@ const presents = [
             <div class="mt-2 flex flex-wrap gap-x-8 gap-y-2">
               {interests.map((i) => (
                 <label class="flex min-h-11 items-center gap-2.5">
-                  <input type="checkbox" name="interests" value={i.value} class="size-[1.125rem] accent-cherry" />{i.label}
+                  <input type="checkbox" name="interests" value={i.value} data-label="想體驗" class="size-[1.125rem] accent-cherry" />{i.label}
                 </label>
               ))}
             </div>

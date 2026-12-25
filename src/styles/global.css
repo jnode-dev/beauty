@@ -94,7 +94,8 @@
   }
   /* 使用者輸入的字不一定在裁切後的字體裡，統一用系統字體才不會混雜 */
   input,
-  textarea {
+  textarea,
+  .typed {
     font-family: 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
   }
   :focus-visible {

@@ -19,17 +19,23 @@ npm run build    # 輸出到 dist/
 |---|---|
 | 聯絡方式、選單、團隊、頁尾聲明 | `src/data/site.ts` |
 | 方案、價格、每日時段 | `src/data/plans.ts` |
-| 據點與座位 | `src/data/locations.ts` |
+| 據點、座位、開幕狀態 | `src/data/locations.ts` |
 | 課程 | `src/data/courses.ts` |
 | 常見問題 | `src/data/faq.ts` |
 | 試算器預設值 | `src/lib/calculator.ts` |
 | 品牌顏色、字體 | `src/styles/global.css` |
-| 照片 | `src/assets/photos/` |
-| 主視覺與產品圖（3D 渲染） | `src/assets/renders/` |
+| 空間照片 | `src/assets/photos/` |
+| 主視覺與情境圖（3D 渲染） | `src/assets/renders/`，每張只用在一個地方，換圖時別讓同一張出現在兩頁 |
 | 首頁會動的甲片 | `src/scripts/hero-nails.ts`（WebGL）；配色在 `SHADES`，和 `src/assets/renders/hero*.jpg` 是同一個場景，靜態圖是備援 |
 | 時段表的甲片 | `src/assets/nails/`，檔名就是色名，要和 `src/scripts/slot-board.ts` 的 `SHADES` 一致 |
 
 `site.ts` 裡的電話、Email、LINE、Instagram 目前是 `null`，填上後會自動出現在頁尾與聯絡頁。
+
+## 開幕之後
+
+`src/data/locations.ts` 裡中壢首站的 `status` 從 `preparing` 改成 `open`，時段表、預約頁和常見問題就會換成營業中的說法。首頁的中壢首站段落、據點頁和關於頁有寫到「籌備」的句子要另外改。
+
+還沒開幕、也還沒接後端時，時段表只列「開幕後的一週」，用星期幾來挑，不會出現真實日期。
 
 ## 串接後端
 

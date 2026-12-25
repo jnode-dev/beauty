@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import SlotBoard from '../components/SlotBoard.astro';
 import ApiForm from '../components/ApiForm.astro';
 import Field from '../components/Field.astro';
-import { flagship } from '../data/locations';
+import { beforeOpening, flagship } from '../data/locations';
 import { ntd, planById, slotTimes } from '../data/plans';
 
 const month = planById('month');
@@ -12,15 +12,19 @@ const modes = [
   { value: 'slots', title: '挑時段', body: '時租或單日，自動算最划算的價格' },
   { value: 'month', title: '月租', body: `${ntd(month.price)}／月，固定時段` },
 ];
+const lead = beforeOpening
+  ? '中壢首站還在籌備。先預約想要的時段，開幕日確定後，會有專人和你確認。'
+  : '送出預約後，會有專人聯絡你確認時段。';
 ---
 
-<Base title="預約空間" description="線上看中壢首站的空檔，挑 3 小時或一整天，也可以登記月租。">
+<Base title="預約空間" description={`${beforeOpening ? '先預約中壢首站開幕後的時段' : '線上看中壢首站的空檔'}，挑 3 小時或一整天，也可以登記月租。`}>
   <div class="bg-blush"><div class="wrap pb-[clamp(4.5rem,2.75rem+5.2vw,9rem)] pt-8 lg:pt-10">
-    <div class="booking-head"><PageHead current="預約空間" title={['預約空間']} lead="中壢首站正在籌備開幕，送出預約後，會有專人聯絡你確認時段。" /></div>
+    <div class="booking-head"><PageHead current="預約空間" title={['預約空間']} lead={lead} /></div>
 
-    <div class="mt-6 lg:mt-16" data-booking>
+    <div class="mt-6 lg:mt-16" data-booking data-month-price={ntd(month.price)} data-location-name={flagship.name}>
       <ApiForm
         endpoint="bookings"
+        noun="預約"
         submitLabel="送出預約"
         successTitle="收到你的預約了"
         successBody="我們會盡快聯絡你確認時段，確認後預約才算成立。"
@@ -104,6 +108,7 @@ const modes = [
 <script>
   import type { SlotBoard } from '../scripts/slot-board';
   import type { CollectDetail } from '../scripts/api-form';
+  import { ntd } from '../data/plans';
   import { dayFromToday } from '../lib/dates';
 
   const root = document.querySelector<HTMLElement>('[data-booking]')!;
@@ -142,8 +147,11 @@ const modes = [
   });
 
   form.addEventListener('collect', (e) => {
-    const { payload, errors } = (e as CustomEvent<CollectDetail>).detail;
-    if (payload.mode !== 'slots') return;
+    const { payload, errors, recap } = (e as CustomEvent<CollectDetail>).detail;
+    if (payload.mode !== 'slots') {
+      recap.unshift({ label: '方案', value: `月租，每月 ${root.dataset.monthPrice}` });
+      return;
+    }
     const { selection } = board;
     if (!selection) {
       errors.slots = '請先選一個空的時段。';
@@ -152,5 +160,11 @@ const modes = [
     payload.date = selection.date;
     payload.spaceId = selection.spaceId;
     payload.slots = selection.slots;
+    const { day, time } = board.describe(selection);
+    recap.unshift(
+      { label: '時段', value: `${day} ${time}` },
+      { label: '位置', value: `${root.dataset.locationName}，${selection.spaceName}` },
+      { label: '費用', value: ntd(selection.price) },
+    );
   });
 </script>

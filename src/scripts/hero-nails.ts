@@ -342,8 +342,7 @@ class HeroNails extends HTMLElement {
     const board = document.querySelector<SlotBoard>('slot-board');
     const slot: NearestSlot | null = (await board?.nearest()) ?? null;
     if (!board || !slot) return;
-    const [, month, day] = slot.date.split('-').map(Number);
-    this.querySelector('[data-day-label]')!.textContent = ['明天', '後天'][slot.daysAhead] ?? `${month}/${day}`;
+    this.querySelector('[data-day-label]')!.textContent = slot.when;
     this.querySelector('[data-time-label]')!.textContent = slot.start;
     this.querySelector('[data-slot-hint]')!.textContent = `，${slot.spaceName}，選這個時段`;
     this.dataset.offer = '';

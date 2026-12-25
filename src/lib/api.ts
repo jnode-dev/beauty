@@ -6,12 +6,18 @@
  * 端點格式見 docs/api.md。
  */
 import { slotTimes } from '../data/plans';
-import { locations } from '../data/locations';
+import { beforeOpening, locations } from '../data/locations';
 
 const BASE = (import.meta.env.PUBLIC_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 const TIMEOUT_MS = 10_000;
 
 export const isDemo = BASE === '';
+
+/**
+ * 還沒開幕也沒有真的空檔可查時，時段表只列「開幕後的一週」，用星期幾來挑，不顯示日期。
+ * 接上後端或開幕後，就改成從明天起的實際日期。
+ */
+export const showsSampleWeek = isDemo && beforeOpening;
 
 export type SlotStatus = 'open' | 'booked';
 

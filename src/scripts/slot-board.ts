@@ -1,5 +1,5 @@
 import { getAvailability, type Availability } from '../lib/api';
-import { dayFromToday, describeDay } from '../lib/dates';
+import { dayFromToday, daysToMonday, describeDay } from '../lib/dates';
 import { setPrice } from '../lib/price';
 import { quoteSlots } from '../lib/quote';
 import { ntd, planById } from '../data/plans';
@@ -18,8 +18,8 @@ export interface SlotSelection {
 /** 單一個空時段，給首頁主視覺顯示與預選 */
 export interface NearestSlot {
   date: string;
-  /** 從明天起算的第幾天，0 是明天 */
-  daysAhead: number;
+  /** 要顯示的日子：「明天」「後天」「12/29」，還沒開幕時是「搶先約」 */
+  when: string;
   spaceId: string;
   spaceName: string;
   start: string;
@@ -43,15 +43,17 @@ class SlotBoard extends HTMLElement {
     const params = new URLSearchParams(location.search);
     const isForm = this.dataset.variant === 'form';
     const dayButtons = this.#all<HTMLButtonElement>('[data-day]');
-    this.#dates = dayButtons.map((_, i) => dayFromToday(i + 1));
+    const firstDay = this.#sampleWeek ? daysToMonday() : 1;
+    this.#dates = dayButtons.map((_, i) => dayFromToday(firstDay + i));
 
     dayButtons.forEach((button, i) => {
+      button.addEventListener('click', () => this.#load(this.#dates[i]));
+      if (this.#sampleWeek) return; // 只有星期幾，建置時就寫好了
       const { md, weekday } = describeDay(this.#dates[i]);
       button.querySelector('[data-day-week]')!.textContent = weekday.replace(/^週/, '');
       const [month, day] = md.split('/');
       button.querySelector('[data-day-month]')!.textContent = `${month} 月 `;
       button.querySelector('[data-day-date]')!.textContent = day;
-      button.addEventListener('click', () => this.#load(this.#dates[i]));
     });
 
     // 上色動畫等時段表捲進畫面才播，不然載入時就播完了
@@ -106,7 +108,7 @@ class SlotBoard extends HTMLElement {
     const space = params.get('space') ?? '';
     const wanted = this.#slotsOf(space).map((b) => b.dataset.start!).filter((s) => params.get('slots')?.split(',').includes(s));
     if (isForm && wanted.length > 0) {
-      this.#describe(this.#selectionOf(space, wanted));
+      this.#writeSelection(this.#selectionOf(space, wanted));
       this.collapsed = true;
     }
     this.#loading.then(() => {
@@ -144,6 +146,16 @@ class SlotBoard extends HTMLElement {
     return this.#selectionOf(this.#spaceId, [...this.#slots].sort());
   }
 
+  get #sampleWeek() {
+    return 'sampleWeek' in this.dataset;
+  }
+
+  /** 選好的時段寫成文字，給畫面和送出後的明細用 */
+  describe({ date, spaceId, slots }: SlotSelection) {
+    const day = describeDay(date);
+    return { day: this.#sampleWeek ? `開幕後的${day.weekday}` : day.full, time: this.#timeText(spaceId, slots) };
+  }
+
   #selectionOf(spaceId: string, slots: string[]): SlotSelection {
     return {
       date: this.#date,
@@ -155,10 +167,12 @@ class SlotBoard extends HTMLElement {
   }
 
   /** 把選好的時段寫到小卡和底部的條 */
-  #describe({ date, spaceId, spaceName, slots, price }: SlotSelection) {
+  #writeSelection(selection: SlotSelection) {
+    const { spaceName, price } = selection;
+    const { day, time } = this.describe(selection);
     const fill = (key: string, text: string) => this.#all(`[data-${key}-text]`).forEach((el) => (el.textContent = text));
-    fill('day', describeDay(date).full);
-    fill('time', this.#timeText(spaceId, slots));
+    fill('day', day);
+    fill('time', time);
     fill('space', spaceName);
     this.#all('[data-price-text]').forEach((el) => setPrice(el, price));
   }
@@ -172,7 +186,9 @@ class SlotBoard extends HTMLElement {
       );
       const rank = (s: { spaceId: string; start: string }) => `${s.start} ${s.spaceId.startsWith('nail') ? 0 : 1} ${s.spaceId}`;
       const first = open.sort((a, b) => (rank(a) < rank(b) ? -1 : 1))[0];
-      if (first) return { date, daysAhead, ...first, spaceName: this.#slotsOf(first.spaceId)[0]?.dataset.spaceName ?? '' };
+      if (!first) continue;
+      const when = this.#sampleWeek ? '搶先約' : (['明天', '後天'][daysAhead] ?? describeDay(date).md);
+      return { date, when, ...first, spaceName: this.#slotsOf(first.spaceId)[0]?.dataset.spaceName ?? '' };
     }
     return null;
   }
@@ -198,7 +214,8 @@ class SlotBoard extends HTMLElement {
     this.#all('[data-day]').forEach((b, i) =>
       b.setAttribute('aria-pressed', String(this.#dates[i] === date)),
     );
-    this.querySelector('[data-date-label]')!.textContent = describeDay(date).full;
+    const { full, weekday } = describeDay(date);
+    this.querySelector('[data-date-label]')!.textContent = this.#sampleWeek ? `開幕後的${weekday}` : full;
     const dateInput = this.querySelector<HTMLInputElement>('[data-date-input]');
     if (dateInput) dateInput.value = date;
     this.#all<HTMLButtonElement>('.slot').forEach((s) => this.#paint(s, 'loading'));
@@ -294,11 +311,11 @@ class SlotBoard extends HTMLElement {
       const detail = document.createElement('span');
       detail.className = 'mt-3 block';
       detail.textContent =
-        `${describeDay(selection.date).full}${selection.spaceName}，${selection.slots.length} 個時段` +
+        `${this.describe(selection).day}，${selection.spaceName}，${selection.slots.length} 個時段` +
         (saved > 0 ? `。改用${planById(plan).name}計價，省 ${ntd(saved)}` : '');
       summary.replaceChildren(price, detail);
     }
-    if (selection) this.#describe(selection);
+    if (selection) this.#writeSelection(selection);
     this.#updateBar();
     if (cta) {
       cta.hidden = !selection;

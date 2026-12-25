@@ -3,9 +3,9 @@ import Base from '../../layouts/Base.astro';
 import SplitHero from '../../components/SplitHero.astro';
 import Lines from '../../components/Lines.astro';
 import Price from '../../components/Price.astro';
-import classroom from '../../assets/photos/class.jpg';
-import nailRoom from '../../assets/photos/nail-room.jpg';
-import bottles from '../../assets/renders/bottles.jpg';
+import brushes from '../../assets/renders/brushes.jpg';
+import facial from '../../assets/renders/facial.jpg';
+import fan from '../../assets/renders/fan.jpg';
 import ApiForm from '../../components/ApiForm.astro';
 import Field from '../../components/Field.astro';
 import { courses, type Course } from '../../data/courses';
@@ -23,10 +23,10 @@ interface Props {
 const { course } = Astro.props;
 const paid = course.tuition > 0;
 const art = {
-  'beauty-level-c': { image: classroom, alt: '講師在工作床旁示範，學員圍著觀看', tone: 'wine', position: '82% 50%' },
-  'nail-lash-startup': { image: bottles, alt: '三瓶指甲油並排', tone: 'blush' },
-  'member-workshops': { image: nailRoom, alt: '美甲工作桌與美容床', tone: 'cherry' },
-}[course.slug]! as { image: ImageMetadata; alt: string; tone: 'wine' | 'blush' | 'cherry'; position?: string };
+  'beauty-level-c': { image: facial, alt: '調好的面膜和刷子，旁邊是捲好的毛巾與面霜', tone: 'wine' },
+  'nail-lash-startup': { image: fan, alt: '展開成扇形的甲油色卡，由深紅到銀色', tone: 'blush' },
+  'member-workshops': { image: brushes, alt: '插在筆筒裡的五支彩繪筆，旁邊有一瓶甲油', tone: 'cherry' },
+}[course.slug]! as { image: ImageMetadata; alt: string; tone: 'wine' | 'blush' | 'cherry' };
 const facts = [
   ...(course.hours ? [{ k: '時數', v: `${course.hours} 小時` }] : []),
   { k: paid ? '內含' : '資格', v: course.tuitionNote.replace(/^[含贈]/, '') },
@@ -91,8 +91,8 @@ const facts = [
             <p class="mt-6 max-w-[24rem] text-lead text-soft">登記不收費。開課日期確定後，我們會依登記順序聯絡你。</p>
           </div>
           <div class="col-b">
-          <ApiForm endpoint="enrollments" submitLabel="送出登記" successTitle="登記完成" successBody="開課日期確定後，我們會依登記順序聯絡你。" purpose="安排課程與聯絡">
-            <input type="hidden" name="course" value={course.slug} />
+          <ApiForm endpoint="enrollments" noun="登記" submitLabel="送出登記" successTitle="登記完成" successBody="開課日期確定後，我們會依登記順序聯絡你。" purpose="安排課程與聯絡">
+            <input type="hidden" name="course" value={course.slug} data-label="課程" data-text={course.name} />
             <div class="grid gap-x-[var(--gap)] gap-y-8 sm:grid-cols-2">
               <Field name="name" label="姓名" required autocomplete="name" />
               <Field name="phone" label="手機" type="tel" required autocomplete="tel" />
